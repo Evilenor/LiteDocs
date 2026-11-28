@@ -118,7 +118,7 @@ class SlideAdapter(
                 val bmp = try {
                     renderer.render(slide, widthPx, reuse)
                 } catch (t: Throwable) {
-                    android.util.Log.w("LitePPTX", "render failed", t)
+                    android.util.Log.w("LiteDocs", "render failed", t)
                     null
                 }
                 main.post {

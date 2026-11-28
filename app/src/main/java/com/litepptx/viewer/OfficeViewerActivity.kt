@@ -287,7 +287,7 @@ class OfficeViewerActivity : Activity() {
                         else -> throw IllegalStateException("unsupported extension")
                     }
                 } catch (t: Throwable) {
-                    android.util.Log.w("LitePPTX", "office load failed", t)
+                    android.util.Log.w("LiteDocs", "office load failed", t)
                     parsedDoc = null
                     parsedWb = null
                 }
@@ -825,7 +825,7 @@ class OfficeViewerActivity : Activity() {
                         val o = BitmapFactory.Options().apply { inSampleSize = sample }
                         bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
                     } catch (t: Throwable) {
-                        android.util.Log.w("LitePPTX", "office image failed", t)
+                        android.util.Log.w("LiteDocs", "office image failed", t)
                     }
                     val result = bmp
                     ui.post {

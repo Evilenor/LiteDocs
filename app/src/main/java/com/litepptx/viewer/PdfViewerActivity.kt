@@ -186,7 +186,7 @@ class PdfViewerActivity : Activity() {
                         }
                     }
                 } catch (t: Throwable) {
-                    android.util.Log.w("LitePPTX", "pdf view failed", t)
+                    android.util.Log.w("LiteDocs", "pdf view failed", t)
                     try { newRenderer?.close() } catch (_: Throwable) {}
                     try { newPfd?.close() } catch (_: Throwable) {}
                     copiedFile?.delete()
@@ -433,7 +433,7 @@ class PdfViewerActivity : Activity() {
                             bmp = out
                         }
                     } catch (t: Throwable) {
-                        android.util.Log.w("LitePPTX", "pdf page render failed", t)
+                        android.util.Log.w("LiteDocs", "pdf page render failed", t)
                     }
                     val result = bmp
                     ui.post {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">نمایشگر پاورپوینت</string>
+    <string name="app_name">LiteDocs</string>
     <string name="open_file">انتخاب فایل پاورپوینت (.pptx)</string>
     <string name="empty_subtitle">یک فایل پاورپوینت باز کنید یا عکس‌ها را به PDF تمیز تبدیل کنید</string>
     <string name="menu_open_another">باز کردن فایل دیگر</string>
@@ -66,7 +66,7 @@
     <string name="whats_new">تغییرات نسخه %1$s</string>
     <string name="ok">باشه</string>
     <string name="update_cancel">لغو</string>
-    <string name="donate_title">حمایت از LitePPTX</string>
+    <string name="donate_title">حمایت از LiteDocs</string>
     <string name="donate_sub">رایگان، بدون تبلیغ و کم‌حجم. حمایت شما همین‌طور نگهش می‌دارد.</string>
     <string name="donate_cta">حمایت</string>
     <string name="menu_donate">حمایت از برنامه ♥</string>

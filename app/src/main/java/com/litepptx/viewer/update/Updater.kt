@@ -20,9 +20,9 @@ import java.security.MessageDigest
  */
 object Updater {
 
-    private const val REPO = "Evilenor/LitePPTXViewer"
+    private const val REPO = "Evilenor/LiteDocs"
     private const val API = "https://api.github.com/repos/$REPO/releases/latest"
-    private const val UA = "LitePPTX-Updater"
+    private const val UA = "LiteDocs-Updater"
 
     class Info(
         val version: String,
@@ -68,7 +68,7 @@ object Updater {
 
     /** The APK we already downloaded for [info], if it is still there and still valid. Otherwise null. */
     fun readyFile(ctx: Context, info: Info): File? {
-        val f = File(updateDir(ctx), "LitePPTX-${info.version}.apk")
+        val f = File(updateDir(ctx), "LiteDocs-${info.version}.apk")
         if (!f.isFile) return null
         if (info.size > 0 && f.length() != info.size) { f.delete(); return null }
         @Suppress("DEPRECATION")
@@ -85,12 +85,12 @@ object Updater {
         val p = loadPending(ctx)
         if (p != null && compare(p.version, cur) <= 0) clearPending(ctx)
         updateDir(ctx).listFiles()?.forEach { f ->
-            val v = f.name.removePrefix("LitePPTX-").removeSuffix(".part").removeSuffix(".apk")
+            val v = f.name.removePrefix("LiteDocs-").removeSuffix(".part").removeSuffix(".apk")
             if (compare(v, cur) <= 0) f.delete()
         }
         // Older builds stored the APK in cache/pdf.
         File(ctx.cacheDir, "pdf").listFiles()?.forEach {
-            if (it.name.startsWith("LitePPTX-") && (it.name.endsWith(".apk") || it.name.endsWith(".part"))) it.delete()
+            if (it.name.startsWith("LiteDocs-") && (it.name.endsWith(".apk") || it.name.endsWith(".part"))) it.delete()
         }
     }
 
@@ -140,10 +140,10 @@ object Updater {
     ): File {
         val dir = updateDir(ctx)
         dir.listFiles()?.forEach {
-            if (it.name.endsWith(".part") || (it.name.endsWith(".apk") && it.name != "LitePPTX-${info.version}.apk")) it.delete()
+            if (it.name.endsWith(".part") || (it.name.endsWith(".apk") && it.name != "LiteDocs-${info.version}.apk")) it.delete()
         }
-        val part = File(dir, "LitePPTX-${info.version}.apk.part")
-        val out = File(dir, "LitePPTX-${info.version}.apk")
+        val part = File(dir, "LiteDocs-${info.version}.apk.part")
+        val out = File(dir, "LiteDocs-${info.version}.apk")
         out.delete()
         val md = MessageDigest.getInstance("SHA-256")
         val c = open(info.apkUrl)
@@ -192,7 +192,7 @@ object Updater {
         val pi = ctx.packageManager.getPackageArchiveInfo(out.path, 0)
         if (pi == null || pi.packageName != ctx.packageName) {
             out.delete()
-            throw IOException("Not a LitePPTX package")
+            throw IOException("Not a LiteDocs package")
         }
         return out
     }

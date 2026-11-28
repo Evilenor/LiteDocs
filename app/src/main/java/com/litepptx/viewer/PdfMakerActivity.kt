@@ -447,7 +447,7 @@ class PdfMakerActivity : Activity() {
                         { i -> ui.post { tvBusy.text = getString(R.string.pdf_working, i + 1, n) } },
                         { cancel })
                 } catch (t: Throwable) {
-                    android.util.Log.w("LitePPTX", "pdf failed", t)
+                    android.util.Log.w("LiteDocs", "pdf failed", t)
                     failed = true
                 }
                 val r = res
@@ -523,7 +523,7 @@ class PdfMakerActivity : Activity() {
                         ok = true
                     }
                 } catch (t: Throwable) {
-                    android.util.Log.w("LitePPTX", "save failed", t)
+                    android.util.Log.w("LiteDocs", "save failed", t)
                 }
                 ui.post {
                     Toast.makeText(this, if (ok) R.string.saved_downloads else R.string.error_pdf, Toast.LENGTH_SHORT).show()

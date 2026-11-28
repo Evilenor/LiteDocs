@@ -428,7 +428,7 @@ class ScanActivity : Activity() {
                     ctx.contentResolver.openInputStream(u)?.use { ins -> f.outputStream().use { ins.copyTo(it) } }
                     if (f.length() > 0) files.add(f) else f.delete()
                 } catch (t: Throwable) {
-                    android.util.Log.w("LitePPTX", "import failed", t)
+                    android.util.Log.w("LiteDocs", "import failed", t)
                 }
             }
             ui.post {
@@ -459,7 +459,7 @@ class ScanActivity : Activity() {
                 bmp = ScanImage.decode(f.path, ScanImage.PREVIEW_LONG)
                 if (bmp != null) det = ScanImage.detect(bmp)
             } catch (t: Throwable) {
-                android.util.Log.w("LitePPTX", "scan load failed", t)
+                android.util.Log.w("LiteDocs", "scan load failed", t)
             }
             val b = bmp
             val d = det
@@ -540,7 +540,7 @@ class ScanActivity : Activity() {
                 s = ScanFilters.copyWith(f, mode)
                 if (mode == ScanFilters.MAGIC) ScanFilters.sharpenInPlace(s)
             } catch (t: Throwable) {
-                android.util.Log.w("LitePPTX", "scan preview failed", t)
+                android.util.Log.w("LiteDocs", "scan preview failed", t)
             }
             ui.post {
                 if (destroyed || my != gen) return@post
@@ -568,7 +568,7 @@ class ScanActivity : Activity() {
                 s = ScanFilters.copyWith(f, mode)
                 if (mode == ScanFilters.MAGIC) ScanFilters.sharpenInPlace(s)
             } catch (t: Throwable) {
-                android.util.Log.w("LitePPTX", "scan filter failed", t)
+                android.util.Log.w("LiteDocs", "scan filter failed", t)
             }
             ui.post {
                 if (!destroyed && my == gen && s != null) preview.setImageBitmap(s)
@@ -604,7 +604,7 @@ class ScanActivity : Activity() {
                 } catch (e: OutOfMemoryError) {
                     // try again with a smaller page
                 } catch (t: Throwable) {
-                    android.util.Log.w("LitePPTX", "scan save failed", t)
+                    android.util.Log.w("LiteDocs", "scan save failed", t)
                     break
                 } finally {
                     src?.recycle()
@@ -683,7 +683,7 @@ class ScanActivity : Activity() {
                     { destroyed }
                 )
             } catch (t: Throwable) {
-                android.util.Log.w("LitePPTX", "scan pdf failed", t)
+                android.util.Log.w("LiteDocs", "scan pdf failed", t)
                 failed = true
             } finally {
                 sheet?.delete()

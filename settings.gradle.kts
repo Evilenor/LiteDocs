@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "LitePPTXViewer"
+rootProject.name = "LiteDocs"
 include(":app")

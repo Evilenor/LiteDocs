@@ -1,6 +1,10 @@
 # Changelog
 
-All notable changes to LitePPTX. Versions follow [semantic versioning](https://semver.org/).
+## [1.8.1] - 2026-11-29
+
+Renamed the app to **LiteDocs**. This release also includes the v1.8.0 speed improvements: lazy slide parsing, streaming XML, a small bitmap pool with RGB_565 for simple slides, cached global search, and startup work moved off the first-screen path. No new dependencies or permissions.
+
+All notable changes to LiteDocs. Versions follow [semantic versioning](https://semver.org/).
 Release notes for each version live in [`release-notes/`](release-notes/).
 
 ## [1.8.0] - 2026-11-28

@@ -9,7 +9,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.LitePPTXViewer">
+        android:theme="@style/Theme.LiteDocs">
 
         <activity
             android:name=".MainActivity"
