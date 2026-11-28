@@ -105,7 +105,7 @@ object PdfActions {
             ctx.contentResolver.update(dest, cv, null, null)
             true
         } catch (t: Throwable) {
-            android.util.Log.w("LitePPTX", "save failed", t)
+            android.util.Log.w("LiteDocs", "save failed", t)
             false
         }
     }

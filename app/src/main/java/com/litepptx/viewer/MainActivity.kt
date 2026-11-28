@@ -125,8 +125,8 @@ class MainActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Startup timing (logcat, tag LitePPTX): measure on a real device with
-        // `adb logcat -s LitePPTX` and compare against v1.7.0.
+        // Startup timing (logcat, tag LiteDocs): measure on a real device with
+        // `adb logcat -s LiteDocs` and compare against v1.7.0.
         val t0 = SystemClock.elapsedRealtime()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -217,7 +217,7 @@ class MainActivity : Activity() {
         // Show a known pending update straight away (and a finished download), then let onResume
         // look for a newer one. Nothing is forgotten when the app is closed.
         Updater.loadPending(this)?.let { showUpdate(it) }
-        Log.d("LitePPTX", "onCreate total ${SystemClock.elapsedRealtime() - t0}ms")
+        Log.d("LiteDocs", "onCreate total ${SystemClock.elapsedRealtime() - t0}ms")
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -739,7 +739,7 @@ class MainActivity : Activity() {
                     }
                     f = out
                 } catch (t: Throwable) {
-                    android.util.Log.w("LitePPTX", "slide share failed", t)
+                    android.util.Log.w("LiteDocs", "slide share failed", t)
                 }
                 val done = f
                 ui.post {
@@ -789,7 +789,7 @@ class MainActivity : Activity() {
                         { i -> ui.post { if (dlg.isShowing) dlg.setMessage(getString(R.string.export_working, i + 1, n)) } },
                         { exportCancel || isFinishing || token != my })
                 } catch (t: Throwable) {
-                    android.util.Log.w("LitePPTX", "export failed", t)
+                    android.util.Log.w("LiteDocs", "export failed", t)
                     failed = true
                 }
                 val r = res
@@ -971,7 +971,7 @@ class MainActivity : Activity() {
                         { isFinishing || updCancel }
                     )
                 } catch (t: Throwable) {
-                    android.util.Log.w("LitePPTX", "update download failed", t)
+                    android.util.Log.w("LiteDocs", "update download failed", t)
                 }
                 val done = file
                 ui.post {
@@ -1036,7 +1036,7 @@ class MainActivity : Activity() {
         recentSection.visibility = View.VISIBLE
         if (!recentsLogged) {
             recentsLogged = true
-            Log.d("LitePPTX", "recents rendered, ${entries.size} entries")
+            Log.d("LiteDocs", "recents rendered, ${entries.size} entries")
         }
         for (e in entries) {
             val row = layoutInflater.inflate(R.layout.item_recent, recentList, false)
@@ -1296,7 +1296,7 @@ class MainActivity : Activity() {
                         throw t
                     }
                 } catch (t: Throwable) {
-                    android.util.Log.w("LitePPTX", "load failed", t)
+                    android.util.Log.w("LiteDocs", "load failed", t)
                     parsed = null
                 }
                 val result = parsed
@@ -1338,10 +1338,10 @@ class MainActivity : Activity() {
         showCounter("${jump + 1} / $slideCount")
         syncNotesBadge()
         // First deck on screen: the moment the app becomes useful. Compare
-        // against v1.7.0 with `adb logcat -s LitePPTX`.
+        // against v1.7.0 with `adb logcat -s LiteDocs`.
         if (firstShownAt == 0L) {
             firstShownAt = SystemClock.elapsedRealtime()
-            Log.d("LitePPTX", "first deck shown, $slideCount slides")
+            Log.d("LiteDocs", "first deck shown, $slideCount slides")
         }
     }
 

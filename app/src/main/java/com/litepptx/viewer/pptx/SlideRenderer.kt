@@ -77,7 +77,7 @@ class SlideRenderer(private val deck: Deck) {
                     is Tbl -> drawTable(canvas, el, r, k, ptPx, paint)
                 }
             } catch (e: Exception) {
-                android.util.Log.w("LitePPTX", "element failed: " + el.javaClass.simpleName, e)
+                android.util.Log.w("LiteDocs", "element failed: " + el.javaClass.simpleName, e)
                 // never let one odd element break the whole slide
             }
             canvas.restore()
@@ -261,7 +261,7 @@ class SlideRenderer(private val deck: Deck) {
             if (b != null && b.byteCount < 4 * 1024 * 1024) media.put(key, b)
             b
         } catch (t: Throwable) {
-            android.util.Log.w("LitePPTX", "decode failed: " + path, t)
+            android.util.Log.w("LiteDocs", "decode failed: " + path, t)
             null
         }
     }

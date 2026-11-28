@@ -79,7 +79,7 @@ class PdfWriter(private val out: OutputStream, private val title: String) {
 
         offsets[3] = pos
         raw(
-            "3 0 obj\n<< /Title ${pdfString(title)} /Producer (LitePPTX) /Creator (LitePPTX) " +
+            "3 0 obj\n<< /Title ${pdfString(title)} /Producer (LiteDocs) /Creator (LiteDocs) " +
                 "/CreationDate (D:$date) >>\nendobj\n"
         )
 

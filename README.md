@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/icon.svg" width="112" alt="LitePPTX icon">
+  <img src="docs/icon.svg" width="112" alt="LiteDocs icon">
 </p>
 
-<h1 align="center">LitePPTX</h1>
+<h1 align="center">LiteDocs</h1>
 
 <p align="center">
   <b>A featherweight PowerPoint viewer, universal document viewer, PDF viewer and tools, document &amp; ID-card scanner and photo-to-PDF maker for Android.</b><br>
@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Evilenor/LitePPTXViewer/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Evilenor/LitePPTXViewer?style=flat-square&color=4C8DF6"></a>
-  <a href="https://github.com/Evilenor/LitePPTXViewer/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Evilenor/LitePPTXViewer/total?style=flat-square&color=2F6FD8"></a>
+  <a href="https://github.com/Evilenor/LiteDocs/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Evilenor/LiteDocs?style=flat-square&color=4C8DF6"></a>
+  <a href="https://github.com/Evilenor/LiteDocs/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Evilenor/LiteDocs/total?style=flat-square&color=2F6FD8"></a>
   <img alt="Android 5.0+" src="https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=flat-square">
   <img alt="Dependencies: 0" src="https://img.shields.io/badge/dependencies-0-success?style=flat-square">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
@@ -19,21 +19,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Evilenor/LitePPTXViewer/releases/latest"><b>Download the APK</b></a> ·
+  <a href="https://github.com/Evilenor/LiteDocs/releases/latest"><b>Download the APK</b></a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://the-evilenor.vercel.app/support">♥ Support</a> ·
   <a href="README.fa.md">فارسی</a>
 </p>
 
 <p align="center">
-  <img src="docs/images/showcase.png" alt="LitePPTX screenshots: slide viewer, Images to PDF editor, finished PDF, in-app update" width="100%">
+  <img src="docs/images/showcase.png" alt="LiteDocs screenshots: slide viewer, Images to PDF editor, finished PDF, in-app update" width="100%">
 </p>
 
 ---
 
-## Why LitePPTX
+## Why LiteDocs
 
-Opening a `.pptx` someone sent you in a chat shouldn't need a 300&nbsp;MB office suite. Scanning a receipt or turning five photos into one clean PDF shouldn't need an account, a subscription or a watermark. LitePPTX does all of it, in a package smaller than a single phone photo, and updates itself.
+Opening a `.pptx` someone sent you in a chat shouldn't need a 300&nbsp;MB office suite. Scanning a receipt or turning five photos into one clean PDF shouldn't need an account, a subscription or a watermark. LiteDocs does all of it, in a package smaller than a single phone photo, and updates itself.
 
 | | |
 |---|---|
@@ -75,7 +75,7 @@ Open a file someone sent you without installing an office suite: **Open document
 ### Document & ID-card scanner
 A CamScanner-style scanner with no account, no ads and no upload: **Scan document** on the start screen, in the menu, or as a launcher shortcut.
 
-- **Take photos or pick them** from the gallery, several pages in a row. The photo is taken by your phone's own camera app, so LitePPTX needs **no camera permission**.
+- **Take photos or pick them** from the gallery, several pages in a row. The photo is taken by your phone's own camera app, so LiteDocs needs **no camera permission**.
 - **Automatic page detection** proposes the outline of the paper, and you can drag the four corners to fix it (or tap *Full photo* / *Auto*). The page is straightened (perspective corrected) on the device.
 - **Filters:** *Original*, *Clean* (removes shadows and evens out the paper), *B&W*, *Gray* and *Magic* (stronger levels, saturation boost and light sharpening for dull pages), with a live preview. Rotate any page.
 - **Undo**: remove the last captured page without starting over.
@@ -103,7 +103,7 @@ Select photos in your gallery, tap **Share > Create PDF**, and get a clean, prof
 | **Smart** *(default)* | Up to 200 dpi / 2600 px, JPEG q82. Looks identical on screen and in print, far smaller. | Everyday use |
 | **Small** | Up to 130 dpi / 1600 px, JPEG q68. | Chat and email |
 
-Under the hood there is no PDF library. LitePPTX writes the PDF itself and embeds JPEG data directly, so a photo that is already small enough is **never re-encoded**. Images are only downscaled when they carry more pixels than the page can show at the chosen resolution.
+Under the hood there is no PDF library. LiteDocs writes the PDF itself and embeds JPEG data directly, so a photo that is already small enough is **never re-encoded**. Images are only downscaled when they carry more pixels than the page can show at the chosen resolution.
 
 In our emulator test (a 4000×3000 photo, a small JPEG and a text-heavy PNG screenshot, 1.5&nbsp;MB in total) the results were 1.50&nbsp;MB with *Original*, 758&nbsp;kB with *Smart* and 356&nbsp;kB with *Small*.
 
@@ -114,7 +114,7 @@ Open any PDF from a file manager, browser, or the *Open PDF* tile on the start s
 - **Share**, **save to Downloads**, or **open externally** in another app.
 - **Keep screen on** toggle.
 - **Night mode** (**⋯ > Night mode**) dims the pages for reading in the dark; **Bookmark** (**⋯ > Bookmark**) saves the current page to the home screen's Bookmarks section.
-- LitePPTX registers itself as a PDF handler, so tapping any `.pdf` file can open it directly. It also accepts PDFs from any app's *Share* menu.
+- LiteDocs registers itself as a PDF handler, so tapping any `.pdf` file can open it directly. It also accepts PDFs from any app's *Share* menu.
 
 ### PDF tools
 **PDF Tools** on the start screen (or in the menu): compress, merge and split PDFs, all offline.
@@ -133,11 +133,11 @@ Open any PDF from a file manager, browser, or the *Open PDF* tile on the start s
 
 ## Install
 
-1. Download `LitePPTXViewer.apk` from the [latest release](https://github.com/Evilenor/LitePPTXViewer/releases/latest).
+1. Download `LiteDocs.apk` from the [latest release](https://github.com/Evilenor/LiteDocs/releases/latest).
 2. Open it. If Android asks, allow installs from your browser or file manager.
 3. Done. Future versions install from inside the app.
 
-Requires **Android 5.0 (API 21)** or newer. Integrity: each release ships a `.sha256` file (`sha256sum -c LitePPTXViewer.apk.sha256`).
+Requires **Android 5.0 (API 21)** or newer. Integrity: each release ships a `.sha256` file (`sha256sum -c LiteDocs.apk.sha256`).
 
 ## Using it
 
@@ -150,7 +150,7 @@ Requires **Android 5.0 (API 21)** or newer. Integrity: each release ships a `.sh
 
 ## Limitations
 
-LitePPTX is deliberately minimal:
+LiteDocs is deliberately minimal:
 
 - Charts and SmartArt are not rendered; some less common preset shapes may fall back to rectangles.
 - Animations, transitions and embedded fonts are ignored (system fonts are used).
@@ -162,17 +162,17 @@ LitePPTX is deliberately minimal:
 - The scanner has **no OCR** (no searchable text). Automatic edge detection works best on a plain background; on a busy one, drag the corners by hand.
 - On very low-memory phones the scanner reduces the page resolution automatically; this has only been tested on an emulator so far.
 
-Rendering fidelity has been checked on an Android 15 emulator with test decks; real-world files vary, so please [open an issue](https://github.com/Evilenor/LitePPTXViewer/issues) with a sample if something looks wrong.
+Rendering fidelity has been checked on an Android 15 emulator with test decks; real-world files vary, so please [open an issue](https://github.com/Evilenor/LiteDocs/issues) with a sample if something looks wrong.
 
 ## Privacy
 
-LitePPTX has no analytics and no ads. Its only network traffic is the update check (`GET api.github.com/.../releases/latest`) and, when you tap Update, the APK download from GitHub. Files you open, scan or convert are processed on the device. Scanning uses your phone's camera app to take the photo, so LitePPTX never asks for the camera permission. The **Donate** button only opens the support page in your browser; the app itself sends nothing. Declared permissions: `INTERNET` (updates) and `REQUEST_INSTALL_PACKAGES` (to hand the verified update to Android's installer).
+LiteDocs has no analytics and no ads. Its only network traffic is the update check (`GET api.github.com/.../releases/latest`) and, when you tap Update, the APK download from GitHub. Files you open, scan or convert are processed on the device. Scanning uses your phone's camera app to take the photo, so LiteDocs never asks for the camera permission. The **Donate** button only opens the support page in your browser; the app itself sends nothing. Declared permissions: `INTERNET` (updates) and `REQUEST_INSTALL_PACKAGES` (to hand the verified update to Android's installer).
 
 ## Build from source
 
 ```bash
-git clone https://github.com/Evilenor/LitePPTXViewer.git
-cd LitePPTXViewer
+git clone https://github.com/Evilenor/LiteDocs.git
+cd LiteDocs
 ./gradlew assembleRelease      # needs JDK 17 and the Android SDK (platform 35)
 ```
 
@@ -218,14 +218,14 @@ git tag vX.Y.Z
 git push origin vX.Y.Z
 ```
 
-The tag workflow builds the APK with the stored release key, checks the signature and package version, computes SHA-256, then publishes `LitePPTXViewer.apk` and `LitePPTXViewer.apk.sha256` as the latest GitHub Release. The in-app updater reads that release.
+The tag workflow builds the APK with the stored release key, checks the signature and package version, computes SHA-256, then publishes `LiteDocs.apk` and `LiteDocs.apk.sha256` as the latest GitHub Release. The in-app updater reads that release.
 
-## Support LitePPTX ♥
+## Support LiteDocs ♥
 
-LitePPTX is free, open source and ad-free, and it will stay that way. If it saved you time, a donation keeps it maintained and lets me keep building small, honest tools.
+LiteDocs is free, open source and ad-free, and it will stay that way. If it saved you time, a donation keeps it maintained and lets me keep building small, honest tools.
 
 <p align="center">
-  <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/%E2%99%A5%20Support%20LitePPTX-the--evilenor.vercel.app%2Fsupport-ff4d6d?style=for-the-badge" alt="Support LitePPTX: the-evilenor.vercel.app/support"></a>
+  <a href="https://the-evilenor.vercel.app/support"><img src="https://img.shields.io/badge/%E2%99%A5%20Support%20LiteDocs-the--evilenor.vercel.app%2Fsupport-ff4d6d?style=for-the-badge" alt="Support LiteDocs: the-evilenor.vercel.app/support"></a>
 </p>
 
 It is also one tap away inside the app: the **Donate** card on the start screen and **⋯ → Donate ♥**. Can't donate? Starring the repo, sharing it with a friend or reporting a bug helps just as much.

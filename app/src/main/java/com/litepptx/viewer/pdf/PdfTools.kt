@@ -322,7 +322,7 @@ object PdfTools {
             ) ?: return null
             return Result(res.pages, res.bytes, sourceBytes)
         } catch (t: Throwable) {
-            android.util.Log.w("LitePPTX", "pdf tools failed", t)
+            android.util.Log.w("LiteDocs", "pdf tools failed", t)
             try { out.delete() } catch (_: Throwable) { }
             return null
         } finally {
