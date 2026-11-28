@@ -1,11 +1,20 @@
 # Changelog
 
-## [1.8.1] - 2026-11-29
-
-Renamed the app to **LiteDocs**. This release also includes the v1.8.0 speed improvements: lazy slide parsing, streaming XML, a small bitmap pool with RGB_565 for simple slides, cached global search, and startup work moved off the first-screen path. No new dependencies or permissions.
-
 All notable changes to LiteDocs. Versions follow [semantic versioning](https://semver.org/).
 Release notes for each version live in [`release-notes/`](release-notes/).
+
+## [1.8.1] - 2026-11-29
+
+The rename release: LitePPTXViewer is now **LiteDocs** — same app, same tiny size, new name. This release also ships the 1.8.0 speed work, which was never released on its own.
+
+### Changed
+- **New name**: the app, the repository (`Evilenor/LiteDocs`), the release file (`LiteDocs.apk`) and the docs are now LiteDocs. The package name stays `com.litepptx.viewer`, so existing installs keep updating. The in-app updater now checks the LiteDocs repository (the old repository URL redirects, so the 1.7.0 updater keeps working too).
+- **Speed (from 1.8.0)**: lazy slide parsing, streaming XML, bitmap pool, search cache and faster cold start — see the 1.8.0 entry below.
+- The logcat tag is now `LiteDocs` (`adb logcat -s LiteDocs`).
+
+### Known limitations
+- Time-to-first-slide and peak memory are measured on a real device via the new logcat lines; no measured numbers yet.
+- Global search hits on PPTX files still jump one slide too far and label one slide too high (pre-existing v1.7.0 off-by-one, to be fixed separately).
 
 ## [1.8.0] - 2026-11-28
 
