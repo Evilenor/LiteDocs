@@ -84,10 +84,10 @@ jobs:
           badging="$("$build_tools/aapt" dump badging "$apk")"
           grep -F "package: name='com.litepptx.viewer'" <<< "$badging"
           grep -F "versionName='$APP_VERSION'" <<< "$badging"
-          cp "$apk" LitePPTXViewer.apk
-          sha256sum LitePPTXViewer.apk > LitePPTXViewer.apk.sha256
-          cat LitePPTXViewer.apk.sha256
-          stat --printf='APK size: %s bytes\n' LitePPTXViewer.apk
+          cp "$apk" LiteDocs.apk
+          sha256sum LiteDocs.apk > LiteDocs.apk.sha256
+          cat LiteDocs.apk.sha256
+          stat --printf='APK size: %s bytes\n' LiteDocs.apk
 
       - name: Verify release signing certificate matches previous release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -98,8 +98,12 @@ jobs:
           build_tools="$ANDROID_HOME/build-tools/35.0.0"
           previous_dir="$RUNNER_TEMP/previous-release"
           mkdir -p "$previous_dir"
-          gh release download --repo "$GITHUB_REPOSITORY" --pattern LitePPTXViewer.apk --dir "$previous_dir"
-          previous_signer="$("$build_tools/apksigner" verify --print-certs "$previous_dir/LitePPTXViewer.apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          if ! gh release download --repo "$GITHUB_REPOSITORY" --pattern LiteDocs.apk --dir "$previous_dir"; then
+            gh release download --repo "$GITHUB_REPOSITORY" --pattern LitePPTXViewer.apk --dir "$previous_dir"
+          fi
+          prev_apk="$previous_dir/LiteDocs.apk"
+          [ -f "$prev_apk" ] || prev_apk="$previous_dir/LitePPTXViewer.apk"
+          previous_signer="$("$build_tools/apksigner" verify --print-certs "$prev_apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
           release_signer="$("$build_tools/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
           [[ -n "$previous_signer" && "$release_signer" == "$previous_signer" ]] || {
             echo "Release APK signing certificate does not match the latest published release" >&2
@@ -110,10 +114,10 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v5
         with:
-          name: LitePPTXViewer-APK
+          name: LiteDocs-APK
           path: |
-            LitePPTXViewer.apk
-            LitePPTXViewer.apk.sha256
+            LiteDocs.apk
+            LiteDocs.apk.sha256
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -128,7 +132,7 @@ jobs:
       - name: Download verified APK artifact
         uses: actions/download-artifact@v5
         with:
-          name: LitePPTXViewer-APK
+          name: LiteDocs-APK
           path: dist
 
       - name: Publish release
@@ -139,12 +143,12 @@ jobs:
         run: |
           set -euo pipefail
           NOTES="release-notes/${TAG}.md"
-          test -s dist/LitePPTXViewer.apk
-          test -s dist/LitePPTXViewer.apk.sha256
+          test -s dist/LiteDocs.apk
+          test -s dist/LiteDocs.apk.sha256
           if [ -f "$NOTES" ]; then
-            gh release create "$TAG" dist/LitePPTXViewer.apk dist/LitePPTXViewer.apk.sha256 \
-              --title "LitePPTX ${TAG}" --notes-file "$NOTES" --verify-tag --latest
+            gh release create "$TAG" dist/LiteDocs.apk dist/LiteDocs.apk.sha256 \
+              --title "LiteDocs ${TAG}" --notes-file "$NOTES" --verify-tag --latest
           else
-            gh release create "$TAG" dist/LitePPTXViewer.apk dist/LitePPTXViewer.apk.sha256 \
-              --title "LitePPTX ${TAG}" --generate-notes --verify-tag --latest
+            gh release create "$TAG" dist/LiteDocs.apk dist/LiteDocs.apk.sha256 \
+              --title "LiteDocs ${TAG}" --generate-notes --verify-tag --latest
           fi
