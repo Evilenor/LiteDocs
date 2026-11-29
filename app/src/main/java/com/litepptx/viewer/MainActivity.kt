@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 package com.litepptx.viewer
 
 import android.app.Activity
@@ -156,6 +157,8 @@ class MainActivity : Activity() {
         tvBookmarkEmpty = findViewById(R.id.tvBookmarkEmpty)
         recentSort = getSharedPreferences("lite", MODE_PRIVATE).getInt("recent_sort", 0)
         donateCard.setOnClickListener { openDonate() }
+        findViewById<TextView>(R.id.copyrightText).text =
+            getString(R.string.about_footer, Updater.installedVersion(this))
         findViewById<View>(R.id.tvRecentClear).setOnClickListener {
             RecentStore.clear(this)
             renderRecent()

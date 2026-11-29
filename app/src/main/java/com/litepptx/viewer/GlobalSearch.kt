@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 package com.litepptx.viewer
 
 import android.content.Context
@@ -144,7 +145,10 @@ object GlobalSearch {
         val deck = PptxParser(ZipFile(f), f).parse()
         try {
             val units = ArrayList<SearchCache.Unit>()
-            for (slide in deck.slides) units += SearchCache.Unit(slide.index, 0, slide.textContent())
+            // Slide.index is 1-based (the slide number); SearchCache.Unit.pos is the
+            // 0-based list position that bookmarks and jumpTo expect. Using slide.index
+            // here used to open the hit one slide too far (and label it one too high).
+            for ((i, slide) in deck.slides.withIndex()) units += SearchCache.Unit(i, 0, slide.textContent())
             return units
         } finally {
             deck.close()
