@@ -69,6 +69,7 @@
     <string name="donate_title">Support LiteDocs</string>
     <string name="donate_sub">Free, ad-free and tiny. A donation keeps it that way.</string>
     <string name="donate_cta">Donate</string>
+    <string name="about_footer">LiteDocs v%1$s · © 2026 Evilenor</string>
     <string name="menu_donate">Donate ♥</string>
 
     <string name="menu_scan">Scan document</string>
