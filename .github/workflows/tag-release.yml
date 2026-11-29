@@ -1,0 +1,41 @@
+name: Create release tag
+
+# Helper: create and push a v* tag from the Actions tab (workflow_dispatch),
+# so a release can be cut without a local git checkout. The tag push triggers
+# the Build & Release workflow, which builds, signs and publishes the release.
+# Usage: Actions -> Create release tag -> Run workflow -> tag (e.g. v1.8.2).
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to create (must match versionName, e.g. v1.8.2)"
+        required: true
+        default: "v1.8.2"
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Create and push tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists, refusing to recreate it." >&2
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "$TAG"
+          git push origin "$TAG"
+          echo "Tag $TAG created on $(git rev-parse --short HEAD)."
