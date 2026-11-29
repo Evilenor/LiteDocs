@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Evilenor. All rights reserved. See LICENSE.
 package com.litepptx.viewer.pptx
 
 import android.graphics.Color
