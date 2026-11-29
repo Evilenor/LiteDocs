@@ -69,6 +69,7 @@
     <string name="donate_title">حمایت از LiteDocs</string>
     <string name="donate_sub">رایگان، بدون تبلیغ و کم‌حجم. حمایت شما همین‌طور نگهش می‌دارد.</string>
     <string name="donate_cta">حمایت</string>
+    <string name="about_footer">LiteDocs نسخه %1$s · © 2026 Evilenor</string>
     <string name="menu_donate">حمایت از برنامه ♥</string>
 
     <string name="menu_scan">اسکن سند</string>
