@@ -3,6 +3,17 @@
 All notable changes to LiteDocs. Versions follow [semantic versioning](https://semver.org/).
 Release notes for each version live in [`release-notes/`](release-notes/).
 
+## [1.8.2] - 2026-11-29
+
+Search fix and license release.
+
+### Fixed
+- **Global search on PPTX files**: hits now open the slide they found — they used to jump one slide too far and label one slide too high.
+
+### Changed
+- **License**: LiteDocs is now under the proprietary LiteDocs License (Copyright © 2026 Evilenor, all rights reserved). The app stays free to use; the source is published for review only.
+- The home screen shows a copyright footer under the donate card.
+
 ## [1.8.1] - 2026-11-29
 
 The rename release: LitePPTXViewer is now **LiteDocs** — same app, same tiny size, new name. This release also ships the 1.8.0 speed work, which was never released on its own.
