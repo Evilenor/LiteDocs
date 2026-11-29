@@ -14,7 +14,7 @@
   <a href="https://github.com/Evilenor/LiteDocs/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Evilenor/LiteDocs/total?style=flat-square&color=2F6FD8"></a>
   <img alt="Android 5.0+" src="https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=flat-square">
   <img alt="Dependencies: 0" src="https://img.shields.io/badge/dependencies-0-success?style=flat-square">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
+  <a href="LICENSE"><img alt="Proprietary license" src="https://img.shields.io/badge/license-Proprietary-lightgrey?style=flat-square"></a>
   <a href="https://the-evilenor.vercel.app/support"><img alt="Donate" src="https://img.shields.io/badge/%E2%99%A5%20donate-keep%20it%20free-ff4d6d?style=flat-square"></a>
 </p>
 
@@ -232,4 +232,5 @@ It is also one tap away inside the app: the **Donate** card on the start screen 
 
 ## License
 
-[MIT](LICENSE) © Evilenor
+LiteDocs is proprietary software. Copyright (c) 2026 Evilenor. All rights reserved.
+The source code is published for review only — see [LICENSE](LICENSE). You may use the official app for free, but you may not copy, rebrand, redistribute, or claim the work as your own.

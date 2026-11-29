@@ -1,21 +1,33 @@
-MIT License
+LiteDocs License
 
-Copyright (c) 2026 Evilenor
+Copyright (c) 2026 Evilenor. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Ownership
+   LiteDocs, including its source code, design, name and logo (the "Software"),
+   is the exclusive property of Evilenor.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. Permitted use
+   You may use the official LiteDocs application, as distributed by Evilenor,
+   free of charge, for personal or commercial purposes.
+   The source code is published for transparency and review only.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. Not permitted
+   Without prior written permission from Evilenor, you may NOT:
+   a. copy, modify, merge, publish, distribute, sublicense, or sell the
+      source code or any substantial portion of it;
+   b. redistribute the application, its APK, or any build of it under
+      another name, brand, or identity;
+   c. remove or alter any copyright, trademark, or attribution notice;
+   d. present the Software, or any work derived from it, as your own.
+
+4. Trademark
+   The names "LiteDocs" and "LiteQR" and their logos are trademarks of
+   Evilenor and may not be used without prior written permission.
+
+5. No warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+   EVILENOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+   AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
