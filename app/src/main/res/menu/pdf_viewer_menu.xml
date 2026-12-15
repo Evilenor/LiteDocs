@@ -19,6 +19,9 @@
         android:id="@+id/action_reset_zoom"
         android:title="@string/menu_reset_zoom" />
     <item
+        android:id="@+id/action_reading"
+        android:title="@string/menu_reading_options" />
+    <item
         android:id="@+id/action_night_mode"
         android:checkable="true"
         android:title="@string/menu_night_mode" />

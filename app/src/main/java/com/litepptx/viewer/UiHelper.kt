@@ -76,6 +76,68 @@ object UiHelper {
         return Color.rgb(ch(Color.red(fill)), ch(Color.green(fill)), ch(Color.blue(fill)))
     }
 
+    // ------------------------------------------------------------------ reader theme
+
+    /** Reading theme shared by every viewer; Night is the existing night mode. */
+    enum class ReaderTheme { DAY, SEPIA, NIGHT }
+
+    fun readerTheme(ctx: Context): ReaderTheme {
+        val p = ctx.getSharedPreferences("lite", Context.MODE_PRIVATE)
+        return when (p.getInt("reader_theme", -1)) {
+            1 -> ReaderTheme.SEPIA
+            2 -> ReaderTheme.NIGHT
+            0 -> ReaderTheme.DAY
+            else -> if (p.getBoolean("night_mode", false)) ReaderTheme.NIGHT else ReaderTheme.DAY
+        }
+    }
+
+    fun setReaderTheme(ctx: Context, theme: ReaderTheme) {
+        ctx.getSharedPreferences("lite", Context.MODE_PRIVATE).edit()
+            .putInt("reader_theme", theme.ordinal)
+            .putBoolean("night_mode", theme == ReaderTheme.NIGHT)
+            .apply()
+    }
+
+    /** Tint applied over rendered pages, or null for the brightest day theme. */
+    fun themeOverlayColor(theme: ReaderTheme): Int? = when (theme) {
+        ReaderTheme.DAY -> null
+        ReaderTheme.SEPIA -> 0x2EC89B5A.toInt()
+        ReaderTheme.NIGHT -> 0x80000000.toInt()
+    }
+
+    fun applyThemeOverlay(overlay: View, theme: ReaderTheme) {
+        val c = themeOverlayColor(theme)
+        if (c == null) {
+            overlay.visibility = View.GONE
+        } else {
+            overlay.setBackgroundColor(c)
+            overlay.visibility = View.VISIBLE
+        }
+    }
+
+    /** Screen brightness kept in prefs: -1 means follow the system setting. */
+    fun readerBrightness(ctx: Context): Float =
+        ctx.getSharedPreferences("lite", Context.MODE_PRIVATE).getFloat("reader_brightness", -1f)
+
+    fun applyReaderBrightness(a: Activity) {
+        val v = readerBrightness(a)
+        val lp = a.window.attributes
+        lp.screenBrightness = if (v < 0f) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE else v
+        a.window.attributes = lp
+    }
+
+    fun setReaderBrightness(ctx: Context, v: Float) {
+        ctx.getSharedPreferences("lite", Context.MODE_PRIVATE).edit().putFloat("reader_brightness", v).apply()
+    }
+
+    /** "34 / 280 · 12%" style counter text used by every viewer. */
+    fun counterText(ctx: Context, posZero: Int, total: Int): String {
+        if (total <= 0) return ""
+        val pos = posZero.coerceIn(0, total - 1)
+        val pct = ((pos + 1) * 100L / total).toInt()
+        return ctx.getString(R.string.counter_progress, pos + 1, total, pct)
+    }
+
     fun displayName(ctx: Context, uri: Uri): String? {
         if (uri.scheme == "content") {
             try {
@@ -114,14 +176,14 @@ object UiHelper {
         }
         val label = TextView(ctx).apply {
             gravity = Gravity.CENTER
-            text = "${currentZero + 1} / $count"
+            text = counterText(ctx, currentZero, count)
             textSize = 13f
             setTextColor(ctx.resources.getColor(R.color.text_secondary))
         }
         var syncing = false
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar, p: Int, fromUser: Boolean) {
-                label.text = "${p + 1} / $count"
+                label.text = counterText(ctx, p, count)
                 if (fromUser && !syncing) {
                     syncing = true
                     input.setText((p + 1).toString())

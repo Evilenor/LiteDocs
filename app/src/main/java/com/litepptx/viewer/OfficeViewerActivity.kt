@@ -28,6 +28,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.AbsListView
+import kotlin.math.roundToInt
 import android.widget.BaseAdapter
 import android.widget.Button
 import android.widget.EditText
@@ -93,6 +94,7 @@ class OfficeViewerActivity : Activity() {
     private var total = 0
     private var keepAwake = false
     private var night = false
+    private var readerTheme = UiHelper.ReaderTheme.DAY
     private var textScale = 1f
     private var adapter: BaseAdapter? = null
     private var sheetScrollX = 0
@@ -138,13 +140,15 @@ class OfficeViewerActivity : Activity() {
                 var pos = first
                 if (c0.bottom < c0.height / 2) pos++
                 curPos = pos.coerceIn(0, total - 1)
-                showCounter("${curPos + 1} / $total")
+                showCounter(curPos, total)
             }
         })
 
         cacheDir.listFiles()?.forEach { if (it.name.startsWith("doc-")) it.delete() }
 
-        night = UiHelper.isNightMode(this)
+        readerTheme = UiHelper.readerTheme(this)
+        night = readerTheme == UiHelper.ReaderTheme.NIGHT
+        UiHelper.applyReaderBrightness(this)
         applyNight()
 
         val savedUri = savedInstanceState?.getString("uri")
@@ -174,14 +178,56 @@ class OfficeViewerActivity : Activity() {
     }
 
     /**
-     * Night mode: white page, dark text in the day; black page, lightened text at night.
-     * Table and sheet fills are darkened, with the text colour picked from the fill.
+     * Reader theme: white page in Day, warm paper in Sepia, black page at Night.
+     * Table and sheet fills are darkened at night, with the text colour picked from the fill.
      */
     private fun applyNight() {
-        list.setBackgroundColor(if (night) Color.BLACK else Color.WHITE)
-        tvNote.setBackgroundColor(if (night) 0xFF2A2A2A.toInt() else 0xFFEEEEEE.toInt())
+        val theme = readerTheme
+        list.setBackgroundColor(
+            when (theme) {
+                UiHelper.ReaderTheme.NIGHT -> Color.BLACK
+                UiHelper.ReaderTheme.SEPIA -> resources.getColor(R.color.reader_sepia_paper)
+                UiHelper.ReaderTheme.DAY -> Color.WHITE
+            }
+        )
+        tvNote.setBackgroundColor(
+            when (theme) {
+                UiHelper.ReaderTheme.NIGHT -> 0xFF2A2A2A.toInt()
+                UiHelper.ReaderTheme.SEPIA -> resources.getColor(R.color.reader_sepia_note)
+                UiHelper.ReaderTheme.DAY -> 0xFFEEEEEE.toInt()
+            }
+        )
         tvNote.setTextColor(if (night) Color.WHITE else Color.BLACK)
         adapter?.notifyDataSetChanged()
+    }
+
+    private fun applyReaderTheme(theme: UiHelper.ReaderTheme) {
+        readerTheme = theme
+        night = theme == UiHelper.ReaderTheme.NIGHT
+        UiHelper.setReaderTheme(this, theme)
+        applyNight()
+    }
+
+    private fun setTextScalePercent(pct: Int) {
+        textScale = (pct / 100f).coerceIn(0.8f, 1.6f)
+        getSharedPreferences("lite", MODE_PRIVATE).edit().putFloat("office_text_scale", textScale).apply()
+        (adapter as? DocAdapter)?.refresh()
+        (adapter as? SheetAdapter)?.refresh()
+    }
+
+    private fun showReadingPanel() {
+        ReaderPanel.show(
+            activity = this,
+            initialTheme = readerTheme,
+            textScalePercent = (textScale * 100).roundToInt(),
+            initialKeepAwake = keepAwake,
+            onTheme = { applyReaderTheme(it) },
+            onTextScalePercent = { setTextScalePercent(it) },
+            onKeepAwake = { on ->
+                keepAwake = on
+                UiHelper.setKeepAwake(this, on)
+            }
+        )
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -377,7 +423,7 @@ class OfficeViewerActivity : Activity() {
         list.adapter = a
         curPos = resumePos.coerceIn(0, (total - 1).coerceAtLeast(0))
         list.setSelection(curPos)
-        showCounter("${curPos + 1} / $total")
+        showCounter(curPos, total)
     }
 
     private fun showSheet(w: Workbook, resumePos: Int) {
@@ -415,7 +461,7 @@ class OfficeViewerActivity : Activity() {
         total = sheet.rows.size + 1 // +1 for the A/B/C header row
         curPos = resumePos.coerceIn(0, (total - 1).coerceAtLeast(0))
         list.setSelection(curPos)
-        showCounter("${curPos + 1} / $total")
+        showCounter(curPos, total)
         paintTabs()
     }
 
@@ -454,13 +500,13 @@ class OfficeViewerActivity : Activity() {
         curPos = idx + 1 // +1 for the header row
         list.resetZoom()
         list.setSelection(curPos)
-        showCounter("${curPos + 1} / $total")
+        showCounter(curPos, total)
     }
 
-    private fun showCounter(text: String) {
+    private fun showCounter(posZero: Int, totalCount: Int) {
         ui.removeCallbacks(hideCounter)
         tvCounter.animate().cancel()
-        tvCounter.text = text
+        tvCounter.text = UiHelper.counterText(this, posZero, totalCount)
         tvCounter.alpha = 1f
         tvCounter.visibility = View.VISIBLE
         ui.postDelayed(hideCounter, 1800)
@@ -494,10 +540,9 @@ class OfficeViewerActivity : Activity() {
                 R.id.action_share -> { shareOriginal(); true }
                 R.id.action_open_ext -> { openExternal(); true }
                 R.id.action_reset_zoom -> { list.resetZoom(); true }
+                R.id.action_reading -> { showReadingPanel(); true }
                 R.id.action_night_mode -> {
-                    night = !night
-                    UiHelper.setNightMode(this, night)
-                    applyNight()
+                    applyReaderTheme(if (readerTheme == UiHelper.ReaderTheme.NIGHT) UiHelper.ReaderTheme.DAY else UiHelper.ReaderTheme.NIGHT)
                     true
                 }
                 R.id.action_keep_awake -> {
@@ -652,12 +697,12 @@ class OfficeViewerActivity : Activity() {
             curPos = hit.second.coerceIn(0, (total - 1).coerceAtLeast(0))
             list.resetZoom()
             list.setSelection(curPos)
-            showCounter("${curPos + 1} / $total")
+            showCounter(curPos, total)
         } else {
             curPos = hit.second.coerceIn(0, (total - 1).coerceAtLeast(0))
             list.resetZoom()
             list.setSelection(curPos)
-            showCounter("${curPos + 1} / $total")
+            showCounter(curPos, total)
         }
     }
 

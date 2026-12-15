@@ -233,6 +233,14 @@
     <string name="bookmark_page">Page %1$d</string>
 
     <string name="menu_night_mode">Night mode</string>
+    <string name="menu_reading_options">Reading options…</string>
+    <string name="reader_theme">Theme</string>
+    <string name="reader_theme_day">Day</string>
+    <string name="reader_theme_sepia">Sepia</string>
+    <string name="reader_theme_night">Night</string>
+    <string name="reader_text_size">Text size</string>
+    <string name="reader_brightness">Brightness</string>
+    <string name="counter_progress">%1$d / %2$d · %3$d%%</string>
 
     <string name="pdf_batch_results">Compressed files</string>
     <string name="pdf_batch_method_lossless">Lossless</string>

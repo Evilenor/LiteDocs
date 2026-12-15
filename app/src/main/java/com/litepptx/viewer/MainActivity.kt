@@ -81,6 +81,7 @@ class MainActivity : Activity() {
     private var openedFromHome = false
     private var keepAwake = false
     private var night = false
+    private var readerTheme = UiHelper.ReaderTheme.DAY
     private var searchGen = 0
     private var recentSort = 0 // 0 recency, 1 name, 2 type
     private var firstShownAt = 0L // elapsedRealtime when the first deck was shown
@@ -145,7 +146,9 @@ class MainActivity : Activity() {
         btnUpdate = findViewById(R.id.btnUpdate)
         moreBadge = findViewById(R.id.moreBadge)
         dimOverlay = findViewById(R.id.dimOverlay)
-        night = UiHelper.isNightMode(this)
+        readerTheme = UiHelper.readerTheme(this)
+        night = readerTheme == UiHelper.ReaderTheme.NIGHT
+        UiHelper.applyReaderBrightness(this)
         applyNight()
         btnUpdate.setOnClickListener { onUpdateClick() }
         donateCard = findViewById(R.id.donateCard)
@@ -188,7 +191,7 @@ class MainActivity : Activity() {
                 if (c0.bottom < c0.height / 2) pos++
                 pos = pos.coerceIn(0, slideCount - 1)
                 curSlide = pos
-                showCounter("${pos + 1} / $slideCount")
+                showCounter(UiHelper.counterText(this, pos, slideCount))
                 syncNotesBadge()
             }
         })
@@ -470,6 +473,7 @@ class MainActivity : Activity() {
             isVisible = hasDeck
             isChecked = keepAwake
         }
+        menu.findItem(R.id.action_reading)?.isVisible = hasDeck
         menu.findItem(R.id.action_night_mode)?.isChecked = night
         // While an update is waiting, the menu entry becomes the action itself.
         updInfo?.let { u ->
@@ -500,10 +504,9 @@ class MainActivity : Activity() {
                 R.id.action_donate -> { openDonate(); true }
                 R.id.action_share -> { share(); true }
                 R.id.action_reset_zoom -> { list.resetZoom(); true }
+                R.id.action_reading -> { showReadingPanel(); true }
                 R.id.action_night_mode -> {
-                    night = !night
-                    UiHelper.setNightMode(this, night)
-                    applyNight()
+                    applyReaderTheme(if (readerTheme == UiHelper.ReaderTheme.NIGHT) UiHelper.ReaderTheme.DAY else UiHelper.ReaderTheme.NIGHT)
                     true
                 }
                 R.id.action_keep_awake -> {
@@ -517,9 +520,30 @@ class MainActivity : Activity() {
         popup.show()
     }
 
-    /** Night mode dims the rendered slides; the home screen is already dark. */
+    /** Reader theme tints the rendered slides; the home screen is already dark. */
     private fun applyNight() {
-        dimOverlay.visibility = if (night) View.VISIBLE else View.GONE
+        UiHelper.applyThemeOverlay(dimOverlay, readerTheme)
+    }
+
+    private fun applyReaderTheme(theme: UiHelper.ReaderTheme) {
+        readerTheme = theme
+        night = theme == UiHelper.ReaderTheme.NIGHT
+        UiHelper.setReaderTheme(this, theme)
+        applyNight()
+    }
+
+    private fun showReadingPanel() {
+        ReaderPanel.show(
+            activity = this,
+            initialTheme = readerTheme,
+            textScalePercent = null,
+            initialKeepAwake = keepAwake,
+            onTheme = { applyReaderTheme(it) },
+            onKeepAwake = { on ->
+                keepAwake = on
+                UiHelper.setKeepAwake(this, on)
+            }
+        )
     }
 
     private fun openPdfMaker() {
@@ -547,7 +571,7 @@ class MainActivity : Activity() {
         curSlide = target
         list.resetZoom()
         list.setSelection(target)
-        showCounter("${target + 1} / $slideCount")
+        showCounter(UiHelper.counterText(this, target, slideCount))
         syncNotesBadge()
     }
 
@@ -1338,7 +1362,7 @@ class MainActivity : Activity() {
         list.adapter = a
         list.setSelection(jump)
         progressBar.visibility = View.GONE
-        showCounter("${jump + 1} / $slideCount")
+        showCounter(UiHelper.counterText(this, jump, slideCount))
         syncNotesBadge()
         // First deck on screen: the moment the app becomes useful. Compare
         // against v1.7.0 with `adb logcat -s LiteDocs`.

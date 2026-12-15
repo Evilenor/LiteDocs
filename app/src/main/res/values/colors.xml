@@ -7,4 +7,9 @@
     <color name="accent_blue">#4C8DF6</color>
     <color name="pill_bg">#CC1E1E1E</color>
     <color name="ic_launcher_bg">#101319</color>
+    <!-- Reader themes (ReaderPanel): sepia paper for text documents, warm tint overlay for rendered pages -->
+    <color name="reader_sepia_paper">#F4ECDA</color>
+    <color name="reader_sepia_overlay">#2EC89B5A</color>
+    <color name="reader_night_overlay">#80000000</color>
+    <color name="reader_sepia_note">#EFE3C8</color>
 </resources>

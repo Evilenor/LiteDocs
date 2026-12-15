@@ -54,6 +54,7 @@ class PdfViewerActivity : Activity() {
     private var startPage = 0
     private var keepAwake = false
     private var night = false
+    private var readerTheme = UiHelper.ReaderTheme.DAY
     private var adapter: PageAdapter? = null
 
     private val hideCounter = Runnable {
@@ -72,7 +73,9 @@ class PdfViewerActivity : Activity() {
         list = findViewById(R.id.listPages)
         progressBar = findViewById(R.id.progressBar)
         dimOverlay = findViewById(R.id.dimOverlay)
-        night = UiHelper.isNightMode(this)
+        readerTheme = UiHelper.readerTheme(this)
+        night = readerTheme == UiHelper.ReaderTheme.NIGHT
+        UiHelper.applyReaderBrightness(this)
         applyNight()
 
         findViewById<View>(R.id.btnBack).setOnClickListener { onBackPressed() }
@@ -90,7 +93,7 @@ class PdfViewerActivity : Activity() {
                 if (c0.bottom < c0.height / 2) pos++
                 pos = pos.coerceIn(0, pageCount - 1)
                 curPage = pos
-                showCounter("${pos + 1} / $pageCount")
+                showCounter(UiHelper.counterText(this, pos, pageCount))
             }
         })
 
@@ -227,7 +230,7 @@ class PdfViewerActivity : Activity() {
                     list.resetZoom()
                     list.adapter = a
                     list.setSelection(curPage)
-                    showCounter("${curPage + 1} / $pageCount")
+                    showCounter(UiHelper.counterText(this, curPage, pageCount))
                 }
             }
         } catch (_: Exception) {
@@ -243,7 +246,7 @@ class PdfViewerActivity : Activity() {
         curPage = target
         list.resetZoom()
         list.setSelection(target)
-        showCounter("${target + 1} / $pageCount")
+        showCounter(UiHelper.counterText(this, target, pageCount))
     }
 
     private fun showCounter(text: String) {
@@ -279,10 +282,9 @@ class PdfViewerActivity : Activity() {
                     true
                 }
                 R.id.action_reset_zoom -> { list.resetZoom(); true }
+                R.id.action_reading -> { showReadingPanel(); true }
                 R.id.action_night_mode -> {
-                    night = !night
-                    UiHelper.setNightMode(this, night)
-                    applyNight()
+                    applyReaderTheme(if (readerTheme == UiHelper.ReaderTheme.NIGHT) UiHelper.ReaderTheme.DAY else UiHelper.ReaderTheme.NIGHT)
                     true
                 }
                 R.id.action_keep_awake -> {
@@ -315,9 +317,30 @@ class PdfViewerActivity : Activity() {
         }
     }
 
-    /** Night mode dims the rendered pages; the chrome is already dark. */
+    /** Reader theme tints the rendered pages; the chrome is already dark. */
     private fun applyNight() {
-        dimOverlay.visibility = if (night) View.VISIBLE else View.GONE
+        UiHelper.applyThemeOverlay(dimOverlay, readerTheme)
+    }
+
+    private fun applyReaderTheme(theme: UiHelper.ReaderTheme) {
+        readerTheme = theme
+        night = theme == UiHelper.ReaderTheme.NIGHT
+        UiHelper.setReaderTheme(this, theme)
+        applyNight()
+    }
+
+    private fun showReadingPanel() {
+        ReaderPanel.show(
+            activity = this,
+            initialTheme = readerTheme,
+            textScalePercent = null,
+            initialKeepAwake = keepAwake,
+            onTheme = { applyReaderTheme(it) },
+            onKeepAwake = { on ->
+                keepAwake = on
+                UiHelper.setKeepAwake(this, on)
+            }
+        )
     }
 
     private fun sharePdf() {
