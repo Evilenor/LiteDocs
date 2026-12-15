@@ -48,6 +48,16 @@ class ZoomableListView @JvmOverloads constructor(
     private var scrollRemainder = 0f
     private var velocityTracker: VelocityTracker? = null
 
+    /**
+     * Adapter row and offset (in unscaled list pixels) under the pinch focus. Placing this
+     * point with [setSelectionFromTop] keeps it under the finger even when the list's native
+     * scroll range is too short, e.g. a one-page PDF whose content fits at 1x.
+     */
+    private var anchorPos = 0
+    private var anchorOffset = 0f
+    private var anchorX = 0f
+    private var anchorValid = false
+
     private var flingScroller: OverScroller? = null
     /** Last fling offset in scroll-content space; only deltas are applied to the list. */
     private var flingLastY = 0
@@ -57,6 +67,11 @@ class ZoomableListView @JvmOverloads constructor(
     private val scaleDetector = ScaleGestureDetector(
         context,
         object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+                captureAnchor(detector.focusX, detector.focusY)
+                return true
+            }
+
             override fun onScale(detector: ScaleGestureDetector): Boolean {
                 zoomTo(scale * detector.scaleFactor, detector.focusX, detector.focusY)
                 return true
@@ -74,18 +89,26 @@ class ZoomableListView @JvmOverloads constructor(
         context,
         object : GestureDetector.SimpleOnGestureListener() {
             override fun onDoubleTap(e: MotionEvent): Boolean {
-                if (isZoomed()) resetZoom() else zoomTo(2.5f, e.x, e.y)
-                applyZoomPadding()
+                if (isZoomed()) {
+                    resetZoom()
+                } else {
+                    captureAnchor(e.x, e.y)
+                    zoomTo(2.5f, e.x, e.y)
+                }
                 invalidate()
                 return true
             }
         }
     )
 
+    /** Current zoom factor; consumers use it to interpret the scaled viewport. */
+    val zoomScale: Float get() = scale
+
     fun isZoomed(): Boolean = scale > 1.001f
 
     fun resetZoom() {
         stopFling()
+        anchorValid = false
         scale = 1f
         tx = 0f
         scrollRemainder = 0f
@@ -94,27 +117,65 @@ class ZoomableListView @JvmOverloads constructor(
     }
 
     /**
-     * Zooms to [target], keeping the document point under ([focusX], [focusY]) fixed.
-     * Horizontal focus is a canvas translation; vertical focus becomes a list scroll so
-     * the scaled rows never leave gaps above or below the content.
+     * Zooms to [target], keeping the document point captured at the pinch start under
+     * ([focusX], [focusY]). Horizontal focus is a canvas translation; vertical focus is
+     * placed with the list's specific-position layout. A plain scroll would be clamped by
+     * the native range before the zoom padding is measured, which is why a pinch on a
+     * one-page document used to jump to the top-left instead of following the fingers.
      */
     private fun zoomTo(target: Float, focusX: Float, focusY: Float) {
         val newScale = target.coerceIn(1f, maxScale)
-        if (abs(newScale - scale) < 0.0001f) return
+        if (newScale != scale) {
+            scale = newScale
+            if (!isZoomed()) {
+                scale = 1f
+                tx = 0f
+            }
+        }
 
-        val oldScale = scale
-        tx = focusX - (focusX - tx) * (newScale / oldScale)
-        scale = newScale
+        // Apply the zoom padding before placing the anchor: setPadding requests a layout,
+        // and that traversal measures with the new bottom padding, so the specific-position
+        // layout is not pulled back by the list's end-of-content correction.
+        applyZoomPadding()
 
-        val scrollDelta = focusY * (1f / oldScale - 1f / newScale)
-        if (abs(scrollDelta) >= 0.5f) scrollListBy(scrollDelta.roundToInt())
-
-        if (!isZoomed()) {
-            scale = 1f
-            tx = 0f
+        if (anchorValid && adapter != null) {
+            // The anchor row top that puts the captured content point at focusY / scale.
+            val targetTop = focusY / scale - anchorOffset
+            setSelectionFromTop(anchorPos, (targetTop - paddingTop).roundToInt())
+            tx = focusX - anchorX * scale
         }
         clampTx()
         invalidate()
+    }
+
+    /**
+     * Records the content point under a screen point. Only called at the start of a zoom
+     * gesture, so every later scale step places the same content point under the moving focus.
+     */
+    private fun captureAnchor(screenX: Float, screenY: Float) {
+        val count = childCount
+        val total = adapter?.count ?: 0
+        if (count == 0 || total == 0) {
+            anchorValid = false
+            return
+        }
+        val layoutY = screenY / scale
+        var index = -1
+        for (i in 0 until count) {
+            val child = getChildAt(i)
+            if (layoutY >= child.top && layoutY < child.bottom) {
+                index = i
+                break
+            }
+        }
+        if (index < 0) {
+            index = if (layoutY < getChildAt(0).top) 0 else count - 1
+        }
+        val child = getChildAt(index)
+        anchorPos = firstVisiblePosition + index
+        anchorOffset = (layoutY - child.top).coerceIn(0f, child.height.toFloat())
+        anchorX = (screenX - tx) / scale
+        anchorValid = anchorPos in 0 until total
     }
 
     private fun clampTx() {
@@ -122,14 +183,29 @@ class ZoomableListView @JvmOverloads constructor(
     }
 
     /**
+     * Adapter position shown at the centre of the viewport. The canvas scales children about
+     * the top-left corner, so the content coordinate at the viewport centre is
+     * height / (2 * scale); the row containing it is the page the user is looking at.
+     */
+    fun centeredPosition(): Int {
+        val count = adapter?.count ?: 0
+        if (count == 0 || childCount == 0) return 0
+        val centre = height / (2f * scale)
+        var index = 0
+        while (index < childCount - 1 && centre >= getChildAt(index).bottom) index++
+        return (firstVisiblePosition + index).coerceIn(0, count - 1)
+    }
+
+    /**
      * At scale s the visible height is [height] / s, but the list's native scroll range only
-     * accounts for [height]. A bottom padding of height * (s - 1) / s adds exactly the missing
-     * slack so the end of the last page can be scrolled to while zoomed.
+     * accounts for [height]. Bottom slack of ([height] - base padding) * (s - 1) / s adds
+     * exactly the missing range, leaving the same breathing room below the last page at
+     * every zoom instead of a blank band that grows with the scale.
      */
     private fun applyZoomPadding() {
         if (basePaddingBottom == Int.MIN_VALUE) return
         val extra = if (isZoomed() && height > 0) {
-            ((scale - 1f) / scale * height).roundToInt()
+            ((height - basePaddingBottom) * (scale - 1f) / scale).roundToInt().coerceAtLeast(0)
         } else {
             0
         }
@@ -193,10 +269,13 @@ class ZoomableListView @JvmOverloads constructor(
         when (e.actionMasked) {
             MotionEvent.ACTION_MOVE -> if (handled) {
                 if (e.pointerCount >= 2) {
-                    // Two-finger drag (and pinch drift) pans the document as well.
+                    // While the scale detector is active, onScale already keeps the captured
+                    // content point under the moving focus on both axes; also panning by the
+                    // focus drift here would move it twice. A two-finger drag without any
+                    // pinch still pans through here.
                     val fx = focusX(e, -1)
                     val fy = focusY(e, -1)
-                    panBy(fx - lastFocusX, fy - lastFocusY)
+                    if (!zooming) panBy(fx - lastFocusX, fy - lastFocusY)
                     lastFocusX = fx
                     lastFocusY = fy
                 } else if (!zooming) {
