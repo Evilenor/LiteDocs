@@ -876,15 +876,29 @@ class OfficeViewerActivity : Activity() {
                 })
             }
             if (!sheetScrollViews.contains(scroll)) sheetScrollViews.add(scroll)
-            val row = LinearLayout(this@OfficeViewerActivity).apply { orientation = LinearLayout.HORIZONTAL }
-            scroll.removeAllViews()
-            scroll.addView(row)
+            // Recycle the row container and its cells: a 30-column sheet rebuilt every visible
+            // cell on every scroll frame, which is what made wide sheets stutter.
+            val row: LinearLayout
+            val cellPool: MutableList<TextView>
+            val existing = scroll.getChildAt(0) as? LinearLayout
+            if (existing != null) {
+                row = existing
+                cellPool = ArrayList(existing.childCount)
+                for (i in 0 until existing.childCount) (existing.getChildAt(i) as? TextView)?.let { cellPool.add(it) }
+                row.removeAllViews()
+            } else {
+                scroll.removeAllViews()
+                row = LinearLayout(this@OfficeViewerActivity).apply { orientation = LinearLayout.HORIZONTAL }
+                scroll.addView(row)
+                cellPool = ArrayList(0)
+            }
+            var pooled = 0
             // A freshly created row has no measured width yet, so scrollTo() would clamp to 0
             // and the row would appear at column A while every other row stays panned.
             syncHorizontalScroll(scroll)
             if (position == 0) {
                 for (c in 0 until sheet.maxCol) {
-                    row.addView(headerCell(colName(c), sheet.colWidths.getOrElse(c) { 8.43f }, dp))
+                    row.addView(headerCell(colName(c), sheet.colWidths.getOrElse(c) { 8.43f }, dp, cellPool.getOrNull(pooled++)))
                 }
             } else {
                 val dataRow = sheet.rows[position - 1]
@@ -904,7 +918,7 @@ class OfficeViewerActivity : Activity() {
                     } else {
                         sheet.colWidths.getOrElse(c) { 8.43f }
                     }
-                    row.addView(dataCell(cell, widthChars, dp))
+                    row.addView(dataCell(cell, widthChars, dp, cellPool.getOrNull(pooled++)))
                     c += if (range != null) (range[3] - range[1] + 1) else 1
                 }
             }
@@ -934,13 +948,19 @@ class OfficeViewerActivity : Activity() {
             return sb.toString()
         }
 
+        /** Default cell text size, captured once so recycled cells can be reset to it. */
+        private val baseTextSizeSp: Float by lazy {
+            TextView(this@OfficeViewerActivity).textSize / resources.displayMetrics.scaledDensity
+        }
+
         private fun cellWidthPx(chars: Float, dp: Float): Int {
             return (chars * 7f * dp).toInt().coerceIn((48 * dp).toInt(), (320 * dp).toInt())
         }
 
-        private fun headerCell(text: String, widthChars: Float, dp: Float): TextView {
-            return TextView(this@OfficeViewerActivity).apply {
+        private fun headerCell(text: String, widthChars: Float, dp: Float, reuse: TextView? = null): TextView {
+            return (reuse ?: TextView(this@OfficeViewerActivity)).apply {
                 this.text = text
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, baseTextSizeSp)
                 gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
                 if (night) {
@@ -956,8 +976,13 @@ class OfficeViewerActivity : Activity() {
             }
         }
 
-        private fun dataCell(cell: com.litepptx.viewer.office.SheetCell?, widthChars: Float, dp: Float): TextView {
-            return TextView(this@OfficeViewerActivity).apply {
+        private fun dataCell(
+            cell: com.litepptx.viewer.office.SheetCell?,
+            widthChars: Float,
+            dp: Float,
+            reuse: TextView? = null
+        ): TextView {
+            return (reuse ?: TextView(this@OfficeViewerActivity)).apply {
                 text = cell?.text ?: ""
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f * textScale)
                 gravity = Gravity.CENTER_VERTICAL or when (cell?.align) {
@@ -967,12 +992,13 @@ class OfficeViewerActivity : Activity() {
                 }
                 setPadding((6 * dp).toInt(), (4 * dp).toInt(), (6 * dp).toInt(), (4 * dp).toInt())
                 minHeight = (40 * dp).toInt()
-                if (cell?.bold == true) setTypeface(null, Typeface.BOLD)
+                setTypeface(null, if (cell?.bold == true) Typeface.BOLD else Typeface.NORMAL)
                 val fill = cell?.fill?.let { if (night) UiHelper.nightFillColor(it) else it }
                 if (fill != null) {
                     setBackgroundColor(fill)
                     setTextColor(if (UiHelper.luminance(fill) > 140f) Color.BLACK else Color.WHITE)
                 } else {
+                    setBackgroundColor(Color.TRANSPARENT)
                     setTextColor(if (night) Color.WHITE else Color.BLACK)
                 }
                 layoutParams = LinearLayout.LayoutParams(cellWidthPx(widthChars, dp), LinearLayout.LayoutParams.WRAP_CONTENT)
