@@ -183,10 +183,7 @@ class MainActivity : Activity() {
             override fun onScrollStateChanged(view: AbsListView, scrollState: Int) {}
             override fun onScroll(view: AbsListView, first: Int, visible: Int, total: Int) {
                 if (slideCount == 0) return
-                val c0 = view.getChildAt(0) ?: return
-                var pos = first
-                if (c0.bottom < c0.height / 2) pos++
-                pos = pos.coerceIn(0, slideCount - 1)
+                val pos = list.centeredPosition()
                 curSlide = pos
                 showCounter("${pos + 1} / $slideCount")
                 syncNotesBadge()

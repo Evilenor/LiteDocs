@@ -134,10 +134,8 @@ class OfficeViewerActivity : Activity() {
             override fun onScrollStateChanged(view: AbsListView, scrollState: Int) {}
             override fun onScroll(view: AbsListView, first: Int, visible: Int, totalCount: Int) {
                 if (total == 0) return
-                val c0 = view.getChildAt(0) ?: return
-                var pos = first
-                if (c0.bottom < c0.height / 2) pos++
-                curPos = pos.coerceIn(0, total - 1)
+                val pos = list.centeredPosition()
+                curPos = pos
                 showCounter("${curPos + 1} / $total")
             }
         })
