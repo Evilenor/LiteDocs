@@ -41,6 +41,9 @@ class PdfViewerActivity : Activity() {
 
     private val ui = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
+
+    /** PdfRenderer is not thread-safe: rendering and closing must never overlap. */
+    private val renderLock = Any()
     @Volatile private var destroyed = false
 
     private var sourceUri: Uri? = null
@@ -114,6 +117,7 @@ class PdfViewerActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        startPage = intent.getIntExtra(EXTRA_POS, 0)
         (intent.data ?: streamUri(intent))?.let { load(it, intent.getStringExtra(EXTRA_NAME)) }
     }
 
@@ -142,15 +146,24 @@ class PdfViewerActivity : Activity() {
         ui.removeCallbacksAndMessages(null)
         adapter?.release()
         closePdf()
-        io.shutdownNow()
+        // Keep the cache clean: a viewer copy is only needed while this activity lives.
+        // Deleting through io preserves order with an in-flight share/save copy.
+        val stale = localFile
+        localFile = null
+        if (stale != null) {
+            try { io.execute { stale.delete() } } catch (_: Exception) {}
+        }
+        io.shutdown()
         super.onDestroy()
     }
 
     private fun closePdf() {
-        try { renderer?.close() } catch (_: Throwable) {}
-        try { pfd?.close() } catch (_: Throwable) {}
-        renderer = null
-        pfd = null
+        synchronized(renderLock) {
+            try { renderer?.close() } catch (_: Throwable) {}
+            try { pfd?.close() } catch (_: Throwable) {}
+            renderer = null
+            pfd = null
+        }
     }
 
     private fun load(uri: Uri, explicitName: String?) {
@@ -214,9 +227,14 @@ class PdfViewerActivity : Activity() {
                     }
                     adapter?.release()
                     closePdf()
+                    val previous = localFile
                     localFile = f
                     pfd = fd
                     renderer = r
+                    if (previous != null && previous != f) {
+                        // Drop the previous document's cache copy once its renderer is closed.
+                        try { io.execute { previous.delete() } } catch (_: Exception) {}
+                    }
                     ratios = pageRatios
                     pageCount = r.pageCount
                     curPage = startPage.coerceIn(0, pageCount - 1)
@@ -425,13 +443,17 @@ class PdfViewerActivity : Activity() {
                     var bmp: Bitmap? = null
                     var pageRatio = 1.414f
                     try {
-                        pdf.openPage(pos).use { page ->
-                            pageRatio = if (page.width > 0) page.height.toFloat() / page.width.toFloat() else 1.414f
-                            val h = (widthPx * pageRatio).toInt().coerceAtLeast(1)
-                            val out = Bitmap.createBitmap(widthPx, h, Bitmap.Config.ARGB_8888)
-                            Canvas(out).drawColor(Color.WHITE)
-                            page.render(out, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                            bmp = out
+                        // Never touch the renderer while closePdf() is tearing it down.
+                        synchronized(renderLock) {
+                            if (released || destroyed) return@execute
+                            pdf.openPage(pos).use { page ->
+                                pageRatio = if (page.width > 0) page.height.toFloat() / page.width.toFloat() else 1.414f
+                                val h = (widthPx * pageRatio).toInt().coerceAtLeast(1)
+                                val out = Bitmap.createBitmap(widthPx, h, Bitmap.Config.ARGB_8888)
+                                Canvas(out).drawColor(Color.WHITE)
+                                page.render(out, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                                bmp = out
+                            }
                         }
                     } catch (t: Throwable) {
                         android.util.Log.w("LiteDocs", "pdf page render failed", t)
