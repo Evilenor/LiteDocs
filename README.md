@@ -66,11 +66,19 @@ Opening a `.pptx` someone sent you in a chat shouldn't need a 300&nbsp;MB office
 Open a file someone sent you without installing an office suite: **Open document** on the start screen, in the menu, or from any app's *Share* menu.
 
 - **Word (`.docx`):** styles and headings, bullets and numbering, tables, right-to-left text, inline images.
+- **Books (`.epub`, `.fb2`, `.odt`):** opening inside `.zip` too, a table of contents built from headings, reading themes (day, night, sepia, console), and quotes/notes on any paragraph.
+- **Comics (`.cbz`):** page images in natural order with pinch-zoom, two-finger pan and double-tap; reading resumes on the last page.
 - **Sheets (`.xlsx`, `.csv`):** sheet tabs, A/B/C column headers, column widths, cell colours, merged cells, Excel-style date and percent formatting, go-to-row. CSV files open as a single sheet with a bold header row.
 - **Plain text:** `.txt`, `.rtf` (bold/italic/underline, Unicode escapes) and Markdown (headings, bullets, `**bold**`, `*italic*`, `` `code` ``).
 - **Legacy Office, text-only:** old `.doc`, `.ppt` and `.xls` files open as recovered plain text, with a clear note that formatting, tables and images are lost.
 - **Everywhere:** full-text search, text size 0.8–1.6×, pinch-to-zoom, share the original file, open externally, keep screen on, night mode, bookmarks, and recent files with block/row counts.
 - Limits, stated up front in the app: XLSX is capped at 5,000 rows / 100 columns, DOCX at 2,000 blocks.
+
+### Library, quotes and read aloud
+
+- **Library** on the start screen: pick a folder once (the system folder picker, so no storage permission is needed) and its books and comics appear with covers, title, author and series read from the files. Search, sort by title/author/date/format, mark Unread/Reading/Finished, and group books into collections.
+- **Quotes**: long-press a paragraph while reading to save it with your own note; every quote from every book lives in one list, and tapping one jumps back to the paragraph. A paragraph can also be copied, translated or looked up in apps installed on the phone.
+- **Read aloud**: from the reading menu, in the background with the screen off, at 0.75×–1.5× speed. It uses the phone's built-in text-to-speech voices, so it works fully offline; a voice only exists for languages the phone has installed.
 
 ### Document & ID-card scanner
 A CamScanner-style scanner with no account, no ads and no upload: **Scan document** on the start screen, in the menu, or as a launcher shortcut.
@@ -158,6 +166,7 @@ LiteDocs is deliberately minimal:
 - Lossless PDF compression only works on classic xref-table PDFs; other PDFs fall back to a rendered rebuild, which turns pages into images (text can no longer be selected).
 - Global search covers recent files only and never PDFs (Android's `PdfRenderer` cannot extract text).
 - XLSX is capped at 5,000 rows / 100 columns and DOCX at 2,000 blocks; the viewer says so when the cap is hit.
+- MOBI/AZW3, DJVU, CHM and CBR are not supported: each needs a native decoder, which would break the zero-dependency, tiny-APK rule.
 - Page reordering uses the ◀ ▶ buttons rather than drag and drop.
 - The scanner has **no OCR** (no searchable text). Automatic edge detection works best on a plain background; on a busy one, drag the corners by hand.
 - On very low-memory phones the scanner reduces the page resolution automatically; this has only been tested on an emulator so far.

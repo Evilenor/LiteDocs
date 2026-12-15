@@ -32,7 +32,9 @@ class Para(
     val lnSpcPct: Float,
     val spcBefPt: Float,
     val spcAftPt: Float,
-    val emptySizePt: Float
+    val emptySizePt: Float,
+    /** 0 = body text; 1..6 = heading level (feeds the table of contents). */
+    val heading: Int = 0
 )
 
 /** Custom geometry: ops encoded as [code, args...]; 0=move 1=line 2=cubic 3=quad 4=close. */

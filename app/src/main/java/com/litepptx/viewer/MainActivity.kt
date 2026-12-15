@@ -176,6 +176,12 @@ class MainActivity : Activity() {
             startActivity(Intent(this, PdfToolsActivity::class.java))
         }
         findViewById<View>(R.id.btnOpenDoc).setOnClickListener { pickFile() }
+        findViewById<View>(R.id.btnLibrary).setOnClickListener {
+            startActivity(Intent(this, LibraryActivity::class.java))
+        }
+        findViewById<View>(R.id.btnQuotes).setOnClickListener {
+            startActivity(Intent(this, QuotesActivity::class.java))
+        }
         tvSlideCounter.setOnClickListener { goToSlide() }
         btnNotes.setOnClickListener { showNotes() }
 
@@ -254,6 +260,16 @@ class MainActivity : Activity() {
                 openPdfViewer(uri)
                 true
             }
+            OfficeKind.COMIC -> {
+                startActivity(
+                    Intent(this, ComicViewerActivity::class.java).apply {
+                        action = Intent.ACTION_VIEW
+                        setData(uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                )
+                true
+            }
             else -> false
         }
     }
@@ -267,7 +283,10 @@ class MainActivity : Activity() {
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             "application/msword", "application/vnd.ms-excel", "application/vnd.ms-powerpoint",
-            "text/plain", "text/csv", "application/rtf", "text/markdown" -> OfficeKind.OFFICE
+            "text/plain", "text/csv", "application/rtf", "text/markdown",
+            "application/epub+zip", "application/fb2+xml",
+            "application/vnd.oasis.opendocument.text" -> OfficeKind.OFFICE
+            "application/x-cbz" -> OfficeKind.COMIC
             else -> OfficeKind.UNSUPPORTED
         }
     }
@@ -377,6 +396,10 @@ class MainActivity : Activity() {
                     "text/csv",
                     "application/rtf",
                     "text/markdown",
+                    "application/epub+zip",
+                    "application/fb2+xml",
+                    "application/vnd.oasis.opendocument.text",
+                    "application/x-cbz",
                     "application/octet-stream"
                 )
             )
@@ -419,6 +442,19 @@ class MainActivity : Activity() {
                         try {
                             startActivity(
                                 Intent(this, OfficeViewerActivity::class.java).apply {
+                                    action = Intent.ACTION_VIEW
+                                    setData(uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                            )
+                        } catch (_: Exception) {
+                            Toast.makeText(this, R.string.error_loading, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    OfficeKind.COMIC -> {
+                        try {
+                            startActivity(
+                                Intent(this, ComicViewerActivity::class.java).apply {
                                     action = Intent.ACTION_VIEW
                                     setData(uri)
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -486,6 +522,14 @@ class MainActivity : Activity() {
                     true
                 }
                 R.id.action_global_search -> { searchAllFiles(); true }
+                R.id.action_library -> {
+                    startActivity(Intent(this, LibraryActivity::class.java))
+                    true
+                }
+                R.id.action_quotes -> {
+                    startActivity(Intent(this, QuotesActivity::class.java))
+                    true
+                }
                 R.id.action_sort_recents -> { showSortDialog(); true }
                 R.id.action_goto -> { goToSlide(); true }
                 R.id.action_bookmark -> { toggleBookmark(); true }
@@ -1041,7 +1085,8 @@ class MainActivity : Activity() {
             recentsLogged = true
             Log.d("LiteDocs", "recents rendered, ${entries.size} entries")
         }
-        for (e in entries) {
+        // The store keeps more (the library reads progress from it); home shows the freshest few.
+        for (e in entries.take(8)) {
             val row = layoutInflater.inflate(R.layout.item_recent, recentList, false)
             row.findViewById<TextView>(R.id.tvRecentName).text = e.name
             val t = relativeTime(e.time)
@@ -1061,10 +1106,15 @@ class MainActivity : Activity() {
                     load(Uri.parse(e.uri), fromRecent = true, resumeSlide = e.last, fromHome = true)
                 } else {
                     try {
+                        val target: Class<*> =
+                            if (e.kind == "comic") ComicViewerActivity::class.java
+                            else if (e.kind == "pdf") PdfViewerActivity::class.java
+                            else OfficeViewerActivity::class.java
                         startActivity(
-                            Intent(this, OfficeViewerActivity::class.java).apply {
+                            Intent(this, target).apply {
                                 action = Intent.ACTION_VIEW
                                 setData(Uri.parse(e.uri))
+                                putExtra(OfficeViewerActivity.EXTRA_POS, e.last)
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
                         )

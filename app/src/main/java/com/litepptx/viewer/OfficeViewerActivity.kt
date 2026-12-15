@@ -40,6 +40,9 @@ import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
 import android.widget.Toast
+import com.litepptx.viewer.books.EpubParser
+import com.litepptx.viewer.books.Fb2Parser
+import com.litepptx.viewer.books.OdtParser
 import com.litepptx.viewer.office.DocBlock
 import com.litepptx.viewer.office.DocDocument
 import com.litepptx.viewer.office.DocxParser
@@ -47,6 +50,7 @@ import com.litepptx.viewer.office.LegacyOffice
 import com.litepptx.viewer.office.OoxmlPackage
 import com.litepptx.viewer.office.Sheet
 import com.litepptx.viewer.office.TextFormats
+import com.litepptx.viewer.office.TocEntry
 import com.litepptx.viewer.office.Workbook
 import com.litepptx.viewer.office.XlsxParser
 import com.litepptx.viewer.pptx.Para
@@ -93,7 +97,12 @@ class OfficeViewerActivity : Activity() {
     private var total = 0
     private var keepAwake = false
     private var night = false
+    /** Reading theme: 0 day, 1 night, 2 sepia, 3 console (dark). `night` mirrors 1/3. */
+    private var themeMode = 0
     private var textScale = 1f
+    private var tocEntries: List<TocEntry> = emptyList()
+    private var quotePositions: Set<Int> = emptySet()
+    private var ttsOn = false
     private var adapter: BaseAdapter? = null
     private var sheetScrollX = 0
     private var syncingScroll = false
@@ -138,13 +147,17 @@ class OfficeViewerActivity : Activity() {
                 var pos = first
                 if (c0.bottom < c0.height / 2) pos++
                 curPos = pos.coerceIn(0, total - 1)
-                showCounter("${curPos + 1} / $total")
+                showCounter(counterText())
             }
         })
 
-        cacheDir.listFiles()?.forEach { if (it.name.startsWith("doc-")) it.delete() }
+        cacheDir.listFiles()?.forEach {
+            if (it.name.startsWith("doc-") || it.name.startsWith("fb2-")) it.delete()
+        }
 
-        night = UiHelper.isNightMode(this)
+        themeMode = getSharedPreferences("lite", MODE_PRIVATE).getInt("read_theme", -1)
+        if (themeMode < 0) themeMode = if (UiHelper.isNightMode(this)) 1 else 0
+        night = themeMode == 1 || themeMode == 3
         applyNight()
 
         val savedUri = savedInstanceState?.getString("uri")
@@ -174,14 +187,53 @@ class OfficeViewerActivity : Activity() {
     }
 
     /**
-     * Night mode: white page, dark text in the day; black page, lightened text at night.
-     * Table and sheet fills are darkened, with the text colour picked from the fill.
+     * Reading themes: day (white page), night (black), sepia (warm paper) and
+     * console (dark green-black). `night` mirrors the two dark themes.
+     * Table and sheet fills are darkened on dark themes, with the text colour
+     * picked from the fill.
      */
     private fun applyNight() {
-        list.setBackgroundColor(if (night) Color.BLACK else Color.WHITE)
+        night = themeMode == 1 || themeMode == 3
+        val bg = when (themeMode) {
+            1 -> Color.BLACK
+            2 -> 0xFFF3E9D2.toInt() // sepia paper
+            3 -> 0xFF0F1712.toInt() // console
+            else -> Color.WHITE
+        }
+        list.setBackgroundColor(bg)
         tvNote.setBackgroundColor(if (night) 0xFF2A2A2A.toInt() else 0xFFEEEEEE.toInt())
         tvNote.setTextColor(if (night) Color.WHITE else Color.BLACK)
         adapter?.notifyDataSetChanged()
+    }
+
+    /** Run colour adapted to the active reading theme. */
+    private fun themedTextColor(color: Int): Int = when (themeMode) {
+        1, 3 -> UiHelper.nightTextColor(color)
+        2 -> if (UiHelper.luminance(color) < 140f) 0xFF4A3520.toInt() else color
+        else -> color
+    }
+
+    /** Tap once cycles day -> night -> sepia -> console. */
+    private fun cycleTheme() {
+        themeMode = (themeMode + 1) % 4
+        getSharedPreferences("lite", MODE_PRIVATE).edit().putInt("read_theme", themeMode).apply()
+        UiHelper.setNightMode(this, themeMode == 1)
+        applyNight()
+        val name = getString(
+            when (themeMode) {
+                1 -> R.string.theme_night
+                2 -> R.string.theme_sepia
+                3 -> R.string.theme_console
+                else -> R.string.theme_day
+            }
+        )
+        Toast.makeText(this, getString(R.string.theme_current, name), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun counterText(): String {
+        if (total <= 0) return ""
+        val pct = ((curPos + 1) * 100 / total).coerceIn(0, 100)
+        return "${curPos + 1} / $total · $pct%"
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -199,6 +251,9 @@ class OfficeViewerActivity : Activity() {
             RecentStore.setLast(this, it.toString(), curPos)
             // Touch keeps the entry fresh without losing the kind (set in load).
             if (total > 0) RecentStore.touch(this, it.toString(), fileName, total, kind)
+            if (workbook == null && LibraryStore.contains(this, it.toString())) {
+                LibraryStore.setStatus(this, it.toString(), LibraryStore.STATUS_READING)
+            }
         }
         super.onPause()
     }
@@ -210,6 +265,8 @@ class OfficeViewerActivity : Activity() {
 
     override fun onDestroy() {
         destroyed = true
+        try { startService(TtsService.stopIntent(this)) } catch (_: Exception) { }
+        ttsOn = false
         gen++
         ui.removeCallbacksAndMessages(null)
         imgPool.shutdownNow()
@@ -285,6 +342,51 @@ class OfficeViewerActivity : Activity() {
                                 else -> TextFormats.parseTxt(text)
                             }
                         }
+                        "epub" -> {
+                            val pkg = OoxmlPackage(ZipFile(f), f)
+                            parsedDoc = try {
+                                EpubParser.parse(pkg, File(cacheDir, "cover-$myGen.img"))
+                            } catch (t: Throwable) {
+                                pkg.close()
+                                throw t
+                            }
+                        }
+                        "odt" -> {
+                            val pkg = OoxmlPackage(ZipFile(f), f)
+                            parsedDoc = try { OdtParser.parse(pkg) } catch (t: Throwable) {
+                                pkg.close()
+                                throw t
+                            }
+                        }
+                        "fb2" -> {
+                            val imgDir = File(cacheDir, "fb2-$myGen").apply { mkdirs() }
+                            File(cacheDir, "fb2-$myGen").mkdirs()
+                            parsedDoc = f.inputStream().use { input ->
+                                Fb2Parser.parse(
+                                    input, imgDir,
+                                    File(cacheDir, "cover-$myGen.img")
+                                )
+                            }
+                            f.delete()
+                        }
+                        "zip" -> {
+                            // A .fb2.zip: find the book inside instead of unzipping by hand.
+                            val imgDir = File(cacheDir, "fb2-$myGen").apply { mkdirs() }
+                            var fb2Doc: DocDocument? = null
+                            ZipFile(f).use { z ->
+                                val e = z.entries().toList().firstOrNull {
+                                    it.name.lowercase().endsWith(".fb2")
+                                } ?: throw IllegalStateException("no fb2 in zip")
+                                z.getInputStream(e).use { input ->
+                                    fb2Doc = Fb2Parser.parse(
+                                        input, imgDir,
+                                        File(cacheDir, "cover-$myGen.img")
+                                    )
+                                }
+                            }
+                            f.delete()
+                            parsedDoc = fb2Doc
+                        }
                         else -> throw IllegalStateException("unsupported extension")
                     }
                 } catch (t: Throwable) {
@@ -341,6 +443,20 @@ class OfficeViewerActivity : Activity() {
         return DocDocument(blocks, null)
     }
 
+    /** TOC from the parser's own list, else derived from heading-tagged paragraphs. */
+    private fun buildToc(d: DocDocument, blocks: List<DocBlock>): List<TocEntry> {
+        if (d.toc.isNotEmpty()) return d.toc
+        val out = ArrayList<TocEntry>()
+        for ((i, b) in blocks.withIndex()) {
+            if (out.size >= 600) break
+            if (b is DocBlock.ParaBlock && b.para.heading in 1..6) {
+                val t = b.para.runs.joinToString("") { it.text }.trim()
+                if (t.isNotEmpty()) out.add(TocEntry(t.take(80), i, b.para.heading))
+            }
+        }
+        return out
+    }
+
     // ------------------------------------------------------------------ showing
 
     private fun showDoc(d: DocDocument, legacy: Boolean, resumePos: Int) {
@@ -367,6 +483,10 @@ class OfficeViewerActivity : Activity() {
             tvNote.visibility = View.GONE
         }
         total = blocks.size
+        tocEntries = buildToc(d, blocks)
+        quotePositions = sourceUri?.let { u ->
+            AnnotationStore.forUri(this, u.toString()).map { it.pos }.toSet()
+        } ?: emptySet()
         val kindDoc = DocDocument(blocks, d.pkg, d.truncated)
         // Keep the package owned by the original document; the wrapper must not close it twice.
         doc = kindDoc
@@ -377,7 +497,7 @@ class OfficeViewerActivity : Activity() {
         list.adapter = a
         curPos = resumePos.coerceIn(0, (total - 1).coerceAtLeast(0))
         list.setSelection(curPos)
-        showCounter("${curPos + 1} / $total")
+        showCounter(counterText())
     }
 
     private fun showSheet(w: Workbook, resumePos: Int) {
@@ -415,7 +535,7 @@ class OfficeViewerActivity : Activity() {
         total = sheet.rows.size + 1 // +1 for the A/B/C header row
         curPos = resumePos.coerceIn(0, (total - 1).coerceAtLeast(0))
         list.setSelection(curPos)
-        showCounter("${curPos + 1} / $total")
+        showCounter(counterText())
         paintTabs()
     }
 
@@ -454,7 +574,7 @@ class OfficeViewerActivity : Activity() {
         curPos = idx + 1 // +1 for the header row
         list.resetZoom()
         list.setSelection(curPos)
-        showCounter("${curPos + 1} / $total")
+        showCounter(counterText())
     }
 
     private fun showCounter(text: String) {
@@ -477,8 +597,14 @@ class OfficeViewerActivity : Activity() {
             isVisible = doc != null || workbook != null
             isChecked = sourceUri?.let { BookmarkStore.find(this@OfficeViewerActivity, it.toString(), curPos, curSheet) } != null
         }
-        popup.menu.findItem(R.id.action_night_mode)?.isChecked = night
+        popup.menu.findItem(R.id.action_night_mode)?.isChecked = themeMode == 1
         popup.menu.findItem(R.id.action_keep_awake)?.isChecked = keepAwake
+        popup.menu.findItem(R.id.action_contents)?.isVisible = doc != null && tocEntries.isNotEmpty()
+        popup.menu.findItem(R.id.action_read_aloud)?.apply {
+            isVisible = doc != null
+            title = getString(if (ttsOn) R.string.tts_stop else R.string.tts_read_aloud)
+        }
+        popup.menu.findItem(R.id.action_tts_rate)?.isVisible = doc != null
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.action_search -> { search(); true }
@@ -495,9 +621,22 @@ class OfficeViewerActivity : Activity() {
                 R.id.action_open_ext -> { openExternal(); true }
                 R.id.action_reset_zoom -> { list.resetZoom(); true }
                 R.id.action_night_mode -> {
-                    night = !night
-                    UiHelper.setNightMode(this, night)
+                    themeMode = if (themeMode == 1) 0 else 1
+                    getSharedPreferences("lite", MODE_PRIVATE).edit()
+                        .putInt("read_theme", themeMode).apply()
+                    UiHelper.setNightMode(this, themeMode == 1)
                     applyNight()
+                    true
+                }
+                R.id.action_theme -> { cycleTheme(); true }
+                R.id.action_contents -> { showContents(); true }
+                R.id.action_read_aloud -> { toggleReadAloud(); true }
+                R.id.action_tts_rate -> { cycleTtsRate(); true }
+                R.id.action_quotes -> {
+                    try {
+                        startActivity(Intent(this, QuotesActivity::class.java))
+                    } catch (_: Exception) {
+                    }
                     true
                 }
                 R.id.action_keep_awake -> {
@@ -531,6 +670,153 @@ class OfficeViewerActivity : Activity() {
         }
     }
 
+    // ------------------------------------------------------------------ contents / read aloud / quotes
+
+    private fun showContents() {
+        if (tocEntries.isEmpty()) return
+        val labels = tocEntries.map { e ->
+            "  ".repeat((e.level - 1).coerceIn(0, 5)) + e.title
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.action_contents)
+            .setItems(labels) { _, which ->
+                val e = tocEntries[which]
+                curPos = e.blockIndex.coerceIn(0, (total - 1).coerceAtLeast(0))
+                list.setSelection(curPos)
+                showCounter(counterText())
+            }
+            .show()
+    }
+
+    private fun toggleReadAloud() {
+        if (ttsOn) {
+            ttsOn = false
+            try { startService(TtsService.stopIntent(this)) } catch (_: Exception) { }
+            Toast.makeText(this, R.string.tts_stopped, Toast.LENGTH_SHORT).show()
+        } else {
+            startReadAloud(curPos)
+        }
+    }
+
+    private fun startReadAloud(fromPos: Int) {
+        val d = doc ?: return
+        val texts = ArrayList<String>()
+        for (i in fromPos.coerceIn(0, d.blocks.size - 1) until d.blocks.size) {
+            val t = blockText(d.blocks[i]).trim()
+            if (t.isNotEmpty()) texts.add(t)
+            if (texts.size >= 4000) break
+        }
+        if (texts.isEmpty()) {
+            Toast.makeText(this, R.string.tts_nothing, Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                startForegroundService(TtsService.speakIntent(this, fileName, texts))
+            } else {
+                startService(TtsService.speakIntent(this, fileName, texts))
+            }
+            ttsOn = true
+            Toast.makeText(this, R.string.tts_started, Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, R.string.tts_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun cycleTtsRate() {
+        val prefs = getSharedPreferences("lite", MODE_PRIVATE)
+        val rates = floatArrayOf(0.75f, 1f, 1.25f, 1.5f)
+        val cur = prefs.getFloat(TtsService.KEY_RATE, 1f)
+        var next = rates[0]
+        for (r in rates) if (r > cur + 0.01f) { next = r; break }
+        prefs.edit().putFloat(TtsService.KEY_RATE, next).apply()
+        Toast.makeText(this, getString(R.string.tts_rate_now, next.toString()), Toast.LENGTH_SHORT).show()
+        if (ttsOn) startReadAloud(curPos)
+    }
+
+    /** Long-press on a paragraph: quote it, copy it, hear it, translate/lookup. */
+    private fun showParaActions(pos: Int, paraText: String) {
+        val uri = sourceUri ?: return
+        val snippet = paraText.trim()
+        if (snippet.isEmpty()) return
+        val items = arrayOf(
+            getString(R.string.quote_add),
+            getString(R.string.quote_copy),
+            getString(R.string.tts_speak_para),
+            getString(R.string.translate_text),
+            getString(R.string.dictionary_lookup)
+        )
+        AlertDialog.Builder(this)
+            .setItems(items) { _, which ->
+                when (which) {
+                    0 -> quoteDialog(uri.toString(), snippet, pos)
+                    1 -> copyText(snippet)
+                    2 -> speakText(snippet)
+                    3 -> externalText(snippet, Intent.ACTION_SEND)
+                    else -> externalText(snippet, Intent.ACTION_PROCESS_TEXT)
+                }
+            }
+            .show()
+    }
+
+    private fun quoteDialog(uri: String, text: String, pos: Int) {
+        val input = EditText(this).apply { hint = getString(R.string.quote_note_hint) }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.quote_add)
+            .setMessage(text.take(300))
+            .setView(input)
+            .setPositiveButton(R.string.quote_save) { _, _ ->
+                AnnotationStore.add(
+                    this,
+                    AnnotationStore.Entry(
+                        uri, fileName, text, input.text.toString().trim(),
+                        pos, System.currentTimeMillis(), 0
+                    )
+                )
+                quotePositions = quotePositions + pos
+                adapter?.notifyDataSetChanged()
+                Toast.makeText(this, R.string.quote_saved, Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun copyText(text: String) {
+        val cm = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("text", text))
+        Toast.makeText(this, R.string.quote_copied, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun speakText(text: String) {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                startForegroundService(TtsService.speakIntent(this, fileName, listOf(text)))
+            } else {
+                startService(TtsService.speakIntent(this, fileName, listOf(text)))
+            }
+            ttsOn = true
+        } catch (_: Exception) {
+            Toast.makeText(this, R.string.tts_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Hand the selection to a translator/dictionary app installed on the device. */
+    private fun externalText(text: String, action: String) {
+        val i = Intent(action).apply {
+            type = "text/plain"
+            if (action == Intent.ACTION_PROCESS_TEXT) {
+                putExtra(Intent.EXTRA_PROCESS_TEXT, text)
+            } else {
+                putExtra(Intent.EXTRA_TEXT, text)
+            }
+        }
+        try {
+            startActivity(Intent.createChooser(i, text.take(40)))
+        } catch (_: Exception) {
+            Toast.makeText(this, R.string.no_handler, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun changeTextScale(delta: Float) {
         textScale = (textScale + delta).coerceIn(0.8f, 1.6f)
         getSharedPreferences("lite", MODE_PRIVATE).edit().putFloat("office_text_scale", textScale).apply()
@@ -550,6 +836,10 @@ class OfficeViewerActivity : Activity() {
             "csv" -> "text/csv"
             "rtf" -> "application/rtf"
             "md", "markdown" -> "text/markdown"
+            "epub" -> "application/epub+zip"
+            "fb2" -> "application/fb2+xml"
+            "odt" -> "application/vnd.oasis.opendocument.text"
+            "cbz" -> "application/x-cbz"
             else -> "text/plain"
         }
         val send = Intent(Intent.ACTION_SEND).apply {
@@ -575,6 +865,10 @@ class OfficeViewerActivity : Activity() {
             "csv" -> "text/csv"
             "rtf" -> "application/rtf"
             "md", "markdown" -> "text/markdown"
+            "epub" -> "application/epub+zip"
+            "fb2" -> "application/fb2+xml"
+            "odt" -> "application/vnd.oasis.opendocument.text"
+            "cbz" -> "application/x-cbz"
             else -> "text/plain"
         }
         val view = Intent(Intent.ACTION_VIEW).apply {
@@ -652,12 +946,12 @@ class OfficeViewerActivity : Activity() {
             curPos = hit.second.coerceIn(0, (total - 1).coerceAtLeast(0))
             list.resetZoom()
             list.setSelection(curPos)
-            showCounter("${curPos + 1} / $total")
+            showCounter(counterText())
         } else {
             curPos = hit.second.coerceIn(0, (total - 1).coerceAtLeast(0))
             list.resetZoom()
             list.setSelection(curPos)
-            showCounter("${curPos + 1} / $total")
+            showCounter(counterText())
         }
     }
 
@@ -705,7 +999,7 @@ class OfficeViewerActivity : Activity() {
             if (end <= start) continue
             val size = (run.sizePt * textScale).toInt().coerceAtLeast(6)
             sb.setSpan(AbsoluteSizeSpan(size, true), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            val runColor = if (night) UiHelper.nightTextColor(run.color) else run.color
+            val runColor = themedTextColor(run.color)
             sb.setSpan(ForegroundColorSpan(runColor), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             if (run.bold) sb.setSpan(StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             if (run.italic) sb.setSpan(StyleSpan(Typeface.ITALIC), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -741,18 +1035,30 @@ class OfficeViewerActivity : Activity() {
         override fun getCount(): Int = blocks.size
         override fun getItem(position: Int): Any = blocks[position]
         override fun getItemId(position: Int): Long = position.toLong()
-        override fun getViewTypeCount(): Int = 3
+        override fun getViewTypeCount(): Int = 4
         override fun getItemViewType(position: Int): Int = when (blocks[position]) {
             is DocBlock.ParaBlock -> 0
             is DocBlock.TableBlock -> 1
             is DocBlock.ImageBlock -> 2
+            is DocBlock.FileImageBlock -> 3
         }
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
             return when (val b = blocks[position]) {
-                is DocBlock.ParaBlock -> paraTextView(b.para, convertView as? TextView)
+                is DocBlock.ParaBlock -> {
+                    val tv = paraTextView(b.para, convertView as? TextView)
+                    tv.setBackgroundColor(
+                        if (position in quotePositions) 0x403A3324.toInt() else Color.TRANSPARENT
+                    )
+                    tv.setOnLongClickListener {
+                        showParaActions(position, blockText(b))
+                        true
+                    }
+                    tv
+                }
                 is DocBlock.TableBlock -> tableView(b)
                 is DocBlock.ImageBlock -> imageView(position, b, convertView as? ImageView)
+                is DocBlock.FileImageBlock -> fileImageView(position, b, convertView as? ImageView)
             }
         }
 
@@ -846,6 +1152,49 @@ class OfficeViewerActivity : Activity() {
                 }
             } catch (_: Throwable) {
             }
+        }
+    }
+
+    private fun fileImageView(position: Int, b: DocBlock.FileImageBlock, reuse: ImageView?): ImageView {
+        val iv = reuse ?: ImageView(this@OfficeViewerActivity)
+        iv.adjustViewBounds = true
+        iv.scaleType = ImageView.ScaleType.FIT_CENTER
+        iv.tag = position
+        val cached = imgCache.get(position)
+        if (cached != null) {
+            iv.setImageBitmap(cached)
+        } else {
+            iv.setImageDrawable(null)
+            requestFileImage(position, b.path)
+        }
+        return iv
+    }
+
+    private fun requestFileImage(position: Int, path: String) {
+        try {
+            imgPool.execute {
+                var bmp: Bitmap? = null
+                try {
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeFile(path, bounds)
+                    if (bounds.outWidth <= 0) return@execute
+                    val screenW = resources.displayMetrics.widthPixels
+                    var sample = 1
+                    while (bounds.outWidth / (sample * 2) >= screenW && sample < 16) sample *= 2
+                    bmp = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
+                } catch (_: Throwable) {
+                }
+                val result = bmp
+                ui.post {
+                    if (destroyed || result == null) return@post
+                    imgCache.put(position, result)
+                    for (i in 0 until list.childCount) {
+                        val iv = list.getChildAt(i) as? ImageView ?: continue
+                        if (iv.tag == position) iv.setImageBitmap(result)
+                    }
+                }
+            }
+        } catch (_: Exception) {
         }
     }
 

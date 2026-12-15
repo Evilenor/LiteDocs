@@ -9,6 +9,21 @@
         android:id="@+id/action_text_smaller"
         android:title="@string/office_text_smaller" />
     <item
+        android:id="@+id/action_contents"
+        android:title="@string/action_contents" />
+    <item
+        android:id="@+id/action_read_aloud"
+        android:title="@string/tts_read_aloud" />
+    <item
+        android:id="@+id/action_tts_rate"
+        android:title="@string/tts_rate" />
+    <item
+        android:id="@+id/action_theme"
+        android:title="@string/action_theme" />
+    <item
+        android:id="@+id/action_quotes"
+        android:title="@string/quotes_title" />
+    <item
         android:id="@+id/action_goto_row"
         android:title="@string/goto_row_title" />
     <item

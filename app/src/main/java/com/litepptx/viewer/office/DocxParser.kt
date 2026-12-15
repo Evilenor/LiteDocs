@@ -164,15 +164,29 @@ object DocxParser {
             }
         }
         addRuns(p)
+        // Heading level for the table of contents: outline level wins, then the style name.
+        val heading = pPr?.child("outlineLvl")?.a("val")?.toIntOrNull()?.plus(1)
+            ?.coerceIn(1, 6)
+            ?: headingLevel(styleId)
         // A paragraph that is only pictures still needs a (possibly empty) text block
         // so the images keep their place in the flow; the viewer skips empty paras.
         out.add(
             DocBlock.ParaBlock(
-                Para(align, rtl, runs, bullet, marL, indent, 1f, spcBef, spcAft, baseSize)
+                Para(align, rtl, runs, bullet, marL, indent, 1f, spcBef, spcAft, baseSize, heading)
             )
         )
         out.addAll(images)
         return out
+    }
+
+    private fun headingLevel(styleId: String?): Int {
+        val s = styleId?.lowercase() ?: return 0
+        if (s == "title") return 1
+        val digit = s.firstOrNull { it.isDigit() }
+        if ((s.startsWith("heading") || s.startsWith("heading ")) && digit != null) {
+            return (digit - '0').coerceIn(1, 6)
+        }
+        return 0
     }
 
     private fun headingSize(styleId: String?): Float? = when (styleId?.lowercase()) {

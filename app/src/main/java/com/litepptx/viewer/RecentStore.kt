@@ -21,7 +21,8 @@ object RecentStore {
     )
 
     private const val KEY = "recent"
-    private const val MAX = 8
+    // The library reads progress for many files from here, so keep more than the home list showed.
+    private const val MAX = 200
 
     fun load(ctx: Context): List<Entry> {
         val raw = prefs(ctx).getString(KEY, null) ?: return emptyList()

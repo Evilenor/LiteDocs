@@ -16,10 +16,10 @@ object TextFormats {
 
     private fun para(
         text: String, size: Float = DEFAULT_SIZE, bold: Boolean = false,
-        align: String = "l", bullet: String? = null
+        align: String = "l", bullet: String? = null, heading: Int = 0
     ): Para {
         val rtl = firstStrongIsRtl(text)
-        return Para(align, rtl, listOf(Run(text, size, BLACK, bold, false, false)), bullet, 0f, 0f, 1f, 0f, 0f, size)
+        return Para(align, rtl, listOf(Run(text, size, BLACK, bold, false, false)), bullet, 0f, 0f, 1f, 0f, 0f, size, heading)
     }
 
     /** RTL when the first strong (letter) character is in a right-to-left block. */
@@ -255,9 +255,9 @@ object TextFormats {
                 val t = line.trim()
                 if (t.isEmpty()) continue
                 when {
-                    t.startsWith("### ") -> blocks.add(DocBlock.ParaBlock(para(t.removePrefix("### "), 12f, true)))
-                    t.startsWith("## ") -> blocks.add(DocBlock.ParaBlock(para(t.removePrefix("## "), 14f, true)))
-                    t.startsWith("# ") -> blocks.add(DocBlock.ParaBlock(para(t.removePrefix("# "), 16f, true)))
+                    t.startsWith("### ") -> blocks.add(DocBlock.ParaBlock(para(t.removePrefix("### "), 12f, true, heading = 3)))
+                    t.startsWith("## ") -> blocks.add(DocBlock.ParaBlock(para(t.removePrefix("## "), 14f, true, heading = 2)))
+                    t.startsWith("# ") -> blocks.add(DocBlock.ParaBlock(para(t.removePrefix("# "), 16f, true, heading = 1)))
                     t.startsWith("- ") || t.startsWith("* ") ->
                         blocks.add(DocBlock.ParaBlock(inlinePara(t.substring(2), bullet = "•")))
                     t.startsWith("> ") -> blocks.add(DocBlock.ParaBlock(inlinePara(t.removePrefix("> "))))

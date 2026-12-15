@@ -223,6 +223,30 @@ object GlobalSearch {
             }
             "rtf" -> TextFormats.parseRtf(readText(f))
             "md", "markdown" -> TextFormats.parseMd(readText(f))
+            "epub" -> {
+                val pkg = OoxmlPackage(ZipFile(f), f)
+                try {
+                    com.litepptx.viewer.books.EpubParser.parse(pkg, null)
+                } catch (t: Throwable) {
+                    pkg.close()
+                    throw t
+                }
+            }
+            "odt" -> {
+                val pkg = OoxmlPackage(ZipFile(f), f)
+                try {
+                    com.litepptx.viewer.books.OdtParser.parse(pkg)
+                } catch (t: Throwable) {
+                    pkg.close()
+                    throw t
+                }
+            }
+            "fb2" -> {
+                val imgDir = java.io.File(f.parentFile, "fb2g-" + f.name.hashCode()).apply { mkdirs() }
+                f.inputStream().use { input ->
+                    com.litepptx.viewer.books.Fb2Parser.parse(input, imgDir, null)
+                }
+            }
             else -> TextFormats.parseTxt(readText(f))
         }
     }
@@ -236,6 +260,7 @@ object GlobalSearch {
                 sb.append(' ')
             }
             is DocBlock.ImageBlock -> {}
+            is DocBlock.FileImageBlock -> {}
         }
         return sb.toString()
     }

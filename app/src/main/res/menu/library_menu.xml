@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_scan_folder"
+        android:title="@string/library_scan_folder" />
+    <item
+        android:id="@+id/action_rescan"
+        android:title="@string/library_rescan" />
+    <item
+        android:id="@+id/action_filter_collection"
+        android:title="@string/library_filter_collection" />
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/action_sort_title"
+            android:checkable="true"
+            android:title="@string/library_sort_title" />
+        <item
+            android:id="@+id/action_sort_author"
+            android:checkable="true"
+            android:title="@string/library_sort_author" />
+        <item
+            android:id="@+id/action_sort_added"
+            android:checkable="true"
+            android:title="@string/library_sort_added" />
+        <item
+            android:id="@+id/action_sort_format"
+            android:checkable="true"
+            android:title="@string/library_sort_format" />
+    </group>
+</menu>

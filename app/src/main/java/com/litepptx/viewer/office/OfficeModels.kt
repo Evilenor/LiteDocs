@@ -5,7 +5,7 @@ import com.litepptx.viewer.pptx.Para
 
 /** What kind of file the office viewer was asked to open. */
 enum class OfficeKind {
-    PPTX, PDF, OFFICE, UNSUPPORTED;
+    PPTX, PDF, OFFICE, COMIC, UNSUPPORTED;
 
     companion object {
         fun fromName(name: String?): OfficeKind {
@@ -16,7 +16,9 @@ enum class OfficeKind {
                 n.endsWith(".docx") || n.endsWith(".xlsx") || n.endsWith(".doc") ||
                     n.endsWith(".xls") || n.endsWith(".ppt") || n.endsWith(".txt") ||
                     n.endsWith(".csv") || n.endsWith(".rtf") || n.endsWith(".md") ||
-                    n.endsWith(".markdown") -> OFFICE
+                    n.endsWith(".markdown") || n.endsWith(".epub") || n.endsWith(".fb2") ||
+                    n.endsWith(".odt") -> OFFICE
+                n.endsWith(".cbz") -> COMIC
                 else -> UNSUPPORTED
             }
         }
@@ -29,11 +31,31 @@ sealed class DocBlock {
     class ParaBlock(val para: Para) : DocBlock()
     class TableBlock(val rows: List<List<DocCell>>, val colWidths: FloatArray = FloatArray(0)) : DocBlock()
     class ImageBlock(val zipPath: String, val wEmu: Long, val hEmu: Long) : DocBlock()
+    /** Image decoded out of a single-file book (FB2 binary) into a temp file. */
+    class FileImageBlock(val path: String) : DocBlock()
 }
+
+/** One table-of-contents row: a heading and the block it jumps to. */
+class TocEntry(val title: String, val blockIndex: Int, val level: Int)
+
+/** Book metadata extracted by the book parsers (EPUB/FB2/ODT), for the library. */
+class BookMeta(
+    val title: String = "",
+    val author: String = "",
+    val series: String = "",
+    /** Absolute path of the extracted cover image, or "" when the book has none. */
+    val coverPath: String = ""
+)
 
 class DocCell(val fill: Int?, val paras: List<Para>, val span: Int)
 
-class DocDocument(val blocks: List<DocBlock>, val pkg: OoxmlPackage?, val truncated: Boolean = false) {
+class DocDocument(
+    val blocks: List<DocBlock>,
+    val pkg: OoxmlPackage?,
+    val truncated: Boolean = false,
+    val toc: List<TocEntry> = emptyList(),
+    val meta: BookMeta? = null
+) {
     fun textContent(): String {
         val sb = StringBuilder()
         for (b in blocks) {
@@ -47,6 +69,7 @@ class DocDocument(val blocks: List<DocBlock>, val pkg: OoxmlPackage?, val trunca
                     sb.append(' ')
                 }
                 is DocBlock.ImageBlock -> {}
+                is DocBlock.FileImageBlock -> {}
             }
         }
         return sb.toString()

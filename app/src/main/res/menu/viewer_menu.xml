@@ -51,6 +51,12 @@
         android:id="@+id/action_open_pdf"
         android:title="@string/home_open_pdf" />
     <item
+        android:id="@+id/action_library"
+        android:title="@string/library_title" />
+    <item
+        android:id="@+id/action_quotes"
+        android:title="@string/quotes_title" />
+    <item
         android:id="@+id/action_global_search"
         android:title="@string/menu_global_search" />
     <item

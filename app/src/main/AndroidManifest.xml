@@ -3,6 +3,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <application
         android:allowBackup="false"
@@ -141,6 +143,9 @@
                 <data android:mimeType="text/csv" />
                 <data android:mimeType="application/rtf" />
                 <data android:mimeType="text/markdown" />
+                <data android:mimeType="application/epub+zip" />
+                <data android:mimeType="application/fb2+xml" />
+                <data android:mimeType="application/vnd.oasis.opendocument.text" />
             </intent-filter>
 
             <!-- Apps that hand over the file without a proper MIME type -->
@@ -172,6 +177,12 @@
                 <data android:pathPattern=".*\\.MD" />
                 <data android:pathPattern=".*\\.markdown" />
                 <data android:pathPattern=".*\\.MARKDOWN" />
+                <data android:pathPattern=".*\\.epub" />
+                <data android:pathPattern=".*\\.EPUB" />
+                <data android:pathPattern=".*\\.fb2" />
+                <data android:pathPattern=".*\\.FB2" />
+                <data android:pathPattern=".*\\.odt" />
+                <data android:pathPattern=".*\\.ODT" />
             </intent-filter>
 
             <!-- "Share" menu -->
@@ -187,8 +198,67 @@
                 <data android:mimeType="text/csv" />
                 <data android:mimeType="application/rtf" />
                 <data android:mimeType="text/markdown" />
+                <data android:mimeType="application/epub+zip" />
+                <data android:mimeType="application/fb2+xml" />
+                <data android:mimeType="application/vnd.oasis.opendocument.text" />
             </intent-filter>
         </activity>
+
+        <!-- Comic viewer: .cbz archives of page images -->
+        <activity
+            android:name=".ComicViewerActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:exported="true"
+            android:label="@string/comic_title"
+            android:launchMode="singleTop">
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/x-cbz" />
+                <data android:mimeType="application/vnd.comicbook+zip" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.cbz" />
+                <data android:pathPattern=".*\\.CBZ" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/x-cbz" />
+                <data android:mimeType="application/vnd.comicbook+zip" />
+            </intent-filter>
+        </activity>
+
+        <!-- Book library and quotes -->
+        <activity
+            android:name=".LibraryActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:label="@string/library_title"
+            android:launchMode="singleTop" />
+        <activity
+            android:name=".QuotesActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:label="@string/quotes_title"
+            android:launchMode="singleTop" />
+
+        <!-- Background read-aloud (device TextToSpeech engine) -->
+        <service
+            android:name=".TtsService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- PDF tools: compress, merge and split -->
         <activity
