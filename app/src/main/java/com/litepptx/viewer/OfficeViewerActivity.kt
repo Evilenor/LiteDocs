@@ -967,6 +967,7 @@ class OfficeViewerActivity : Activity() {
             is DocBlock.ParaBlock -> for (r in b.para.runs) sb.append(r.text)
             is DocBlock.TableBlock -> for (row in b.rows) for (cell in row) for (p in cell.paras) for (r in p.runs) sb.append(r.text).append(' ')
             is DocBlock.ImageBlock -> {}
+            is DocBlock.FileImageBlock -> {}
         }
         return sb.toString()
     }
