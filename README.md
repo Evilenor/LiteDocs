@@ -41,7 +41,7 @@ Opening a `.pptx` someone sent you in a chat shouldn't need a 300&nbsp;MB office
 | **Fast** | Slides are parsed only when they scroll into view, rendered lazily and cached, with a bitmap pool and 16-bit colour for flat slides — so a big deck opens near-instantly and uses far less memory. Global search caches each file's text once; the home screen appears without waiting for the update check or file cleanup. |
 | **Private** | No analytics, no ads, no permissions to read your files. Your documents never leave the phone. |
 | **Self-updating** | The app notices new releases by itself and keeps a dot on the **⋯** button until you update. Download once: it is remembered, verified, and offered for install even after you close the app. |
-| **Bilingual** | English and Persian UI, with proper right-to-left text rendering in slides. |
+| **English UI** | The app interface is English only, with proper right-to-left text rendering for Persian and Arabic documents and slides. |
 
 ## Features
 
