@@ -3,6 +3,31 @@
 All notable changes to LiteDocs. Versions follow [semantic versioning](https://semver.org/).
 Release notes for each version live in [`release-notes/`](release-notes/).
 
+## [1.9.0] - 2026-12-15
+
+The book-reader release: LiteDocs now opens books and comics, keeps a small local library with reading progress, saves quotes with notes, and reads aloud in the background — still with zero dependencies, no accounts and no tracking.
+
+### Added
+- **Books**: `.epub`, `.fb2` (including inside `.zip`, with embedded images) and `.odt` open in the document viewer — search, bookmarks, zoom and global search work on them too. A table of contents is built from headings for EPUB/FB2/ODT as well as DOCX and Markdown.
+- **Comics**: `.cbz` archives open in a dedicated comic viewer with pinch-zoom, two-finger pan and double-tap, pages in natural order, resuming on the last page.
+- **Library** (home tiles): pick a folder once with the system picker (no storage permission) and books and comics appear with covers, title, author and series read from the files. Search, sort by title/author/date/format, collections, and reading status (Unread / Reading / Finished) with percentage read.
+- **Quotes**: long-press a paragraph while reading to save it with your own note; every quote from every book lives in one list and tapping a quote jumps back to its paragraph. A paragraph can also be copied, translated or looked up in apps installed on the phone.
+- **Read aloud**: background text-to-speech from the reading menu or a single paragraph, at 0.75×–1.5× speed, fully offline using the phone's built-in voices.
+- **Reading themes and progress**: Day / Night / Sepia / Console themes for documents and books; the counter shows reading percentage and position is saved automatically.
+
+### Changed
+- **Interface language**: the app UI is now English only. Document rendering is unchanged — right-to-left text (Persian, Arabic) inside files still renders correctly.
+- **Zoom and pan**: focal pinch zoom reworked across the PowerPoint, PDF, document and comic viewers — two-finger panning while zoomed, double-tap zoom, and no content jump at deep zoom.
+
+### Fixed
+- **PDF pinch zoom**: the content point under your fingers stays under your fingers (a one-page PDF no longer jumps to the top-left), and the page counter follows the page at the centre of the viewport.
+- **PDF renderer lifecycle**: rendering and closing are mutually exclusive, temporary viewer copies are cleaned up, and the viewer survives rotation without leaking.
+
+### Known limitations
+- MOBI/AZW3, DJVU, CHM and CBR are not supported: each needs a native decoder, which would break the zero-dependency, tiny-APK rule.
+- Read aloud only speaks languages whose voice is installed on the phone.
+- PDF pages are rendered at a fixed resolution, so very deep zoom can look soft.
+
 ## [1.8.2] - 2026-11-29
 
 Search fix and license release.

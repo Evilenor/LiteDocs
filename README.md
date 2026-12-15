@@ -5,8 +5,8 @@
 <h1 align="center">LiteDocs</h1>
 
 <p align="center">
-  <b>A featherweight PowerPoint viewer, universal document viewer, PDF viewer and tools, document &amp; ID-card scanner and photo-to-PDF maker for Android.</b><br>
-  Still under ~250&nbsp;KB (to verify from CI). Zero dependencies. No ads, no accounts, no tracking.
+  <b>A featherweight PowerPoint viewer, universal document &amp; book reader (EPUB/FB2/ODT/CBZ), PDF viewer and tools, document &amp; ID-card scanner and photo-to-PDF maker for Android.</b><br>
+  About 260&nbsp;KB. Zero dependencies. No ads, no accounts, no tracking.
 </p>
 
 <p align="center">
@@ -37,11 +37,11 @@ Opening a `.pptx` someone sent you in a chat shouldn't need a 300&nbsp;MB office
 
 | | |
 |---|---|
-| **Tiny** | The release APK is still under ~250&nbsp;KB (to verify from CI). Only Android platform APIs are used. There is not a single third-party library. |
+| **Tiny** | The release APK is about 260&nbsp;KB. Only Android platform APIs are used. There is not a single third-party library. |
 | **Fast** | Slides are parsed only when they scroll into view, rendered lazily and cached, with a bitmap pool and 16-bit colour for flat slides — so a big deck opens near-instantly and uses far less memory. Global search caches each file's text once; the home screen appears without waiting for the update check or file cleanup. |
 | **Private** | No analytics, no ads, no permissions to read your files. Your documents never leave the phone. |
 | **Self-updating** | The app notices new releases by itself and keeps a dot on the **⋯** button until you update. Download once: it is remembered, verified, and offered for install even after you close the app. |
-| **Bilingual** | English and Persian UI, with proper right-to-left text rendering in slides. |
+| **English UI, any language inside** | The interface is English, but right-to-left text (Persian, Arabic) inside slides and documents renders correctly. |
 
 ## Features
 
@@ -66,7 +66,7 @@ Opening a `.pptx` someone sent you in a chat shouldn't need a 300&nbsp;MB office
 Open a file someone sent you without installing an office suite: **Open document** on the start screen, in the menu, or from any app's *Share* menu.
 
 - **Word (`.docx`):** styles and headings, bullets and numbering, tables, right-to-left text, inline images.
-- **Books (`.epub`, `.fb2`, `.odt`):** opening inside `.zip` too, a table of contents built from headings, reading themes (day, night, sepia, console), and quotes/notes on any paragraph.
+- **Books (`.epub`, `.fb2`, `.odt`):** FB2 also opens inside `.zip`, images included. A table of contents is built from headings (for DOCX and Markdown too), the counter shows reading percentage and your position is saved automatically. Reading themes: day, night, sepia, console.
 - **Comics (`.cbz`):** page images in natural order with pinch-zoom, two-finger pan and double-tap; reading resumes on the last page.
 - **Sheets (`.xlsx`, `.csv`):** sheet tabs, A/B/C column headers, column widths, cell colours, merged cells, Excel-style date and percent formatting, go-to-row. CSV files open as a single sheet with a bold header row.
 - **Plain text:** `.txt`, `.rtf` (bold/italic/underline, Unicode escapes) and Markdown (headings, bullets, `**bold**`, `*italic*`, `` `code` ``).
@@ -118,7 +118,7 @@ In our emulator test (a 4000×3000 photo, a small JPEG and a text-heavy PNG scre
 ### PDF viewer
 Open any PDF from a file manager, browser, or the *Open PDF* tile on the start screen. Built on Android's `PdfRenderer` (API 21+), no libraries.
 
-- **Pinch-to-zoom** and **page jump** (slider + number input).
+- **Pinch-to-zoom** that keeps the point under your fingers (no jump to the top-left on one-page PDFs), two-finger pan, double-tap zoom, and **page jump** (slider + number input). The page counter follows the page at the centre of the viewport, even at deep zoom.
 - **Share**, **save to Downloads**, or **open externally** in another app.
 - **Keep screen on** toggle.
 - **Night mode** (**⋯ > Night mode**) dims the pages for reading in the dark; **Bookmark** (**⋯ > Bookmark**) saves the current page to the home screen's Bookmarks section.
@@ -152,6 +152,7 @@ Requires **Android 5.0 (API 21)** or newer. Integrity: each release ships a `.sh
 - **View a presentation:** open any `.pptx` file, or launch the app and tap *Open PowerPoint*. Use the overflow menu for speaker notes, slide search, go-to, share, and export.
 - **View a PDF:** open any `.pdf` file, or tap *Open PDF* on the start screen.
 - **View a document:** open any `.docx`, `.xlsx`, `.txt`, `.csv`, `.rtf` or `.md` file, or tap *Open document* on the start screen. Old `.doc`/`.ppt`/`.xls` files open as plain text.
+- **Read a book or comic:** open any `.epub`, `.fb2` or `.odt` book or `.cbz` comic — or tap *Library* on the start screen, pick a folder once, and browse everything in it with covers and reading status. Long-press a paragraph to save it under *Quotes*, or use *Read aloud* from the reading menu.
 - **Shrink, join or cut a PDF:** tap *PDF Tools*, pick *Compress*, *Merge* or *Split*, and choose a quality preset for rebuilds.
 - **Scan a document:** tap *Scan document*, take or pick photos, adjust the corners, choose a filter, then *Create PDF*. For ID cards, tap *ID Card* for a 2-sided scan onto one page. Long-press the app icon for a shortcut.
 - **Make a PDF from photos:** select images in Gallery / Photos / Files, tap *Share*, choose **Create PDF**. Or long-press the app icon and pick *Images to PDF*.
@@ -193,11 +194,16 @@ Run `./gradlew assembleRelease lintRelease` to build the release APK and run And
 ```
 app/src/main/java/com/litepptx/viewer/
   MainActivity.kt        viewer screen, update bar
-  OfficeViewerActivity.kt  Word / Sheets / plain-text viewer
+  OfficeViewerActivity.kt  Word / Sheets / books / plain-text viewer
+  ComicViewerActivity.kt CBZ comic viewer
+  LibraryActivity.kt     folder library: covers, search, sort, collections, reading status
+  QuotesActivity.kt      every saved quote from every book, in one list
+  TtsService.kt          background read-aloud with the phone's built-in voices
   PdfToolsActivity.kt    compress, merge and split PDFs
   PdfMakerActivity.kt    Images to PDF editor and share target
   ScanActivity.kt        document scanner: capture, crop, filter, PDF
   scan/                  page detection, perspective warp, filters, crop view
+  books/                 EPUB / FB2 / ODT parsers on the shared document model
   pptx/                  PPTX parser and slide renderer (pure Android APIs)
   office/                OOXML package, DOCX/XLSX parsers, legacy text fallback, plain-text formats
   pdf/                   streaming PDF writer, image pipeline, slide-to-PDF export, file provider, PDF tools
