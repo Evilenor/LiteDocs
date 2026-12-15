@@ -1,7 +1,7 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/action_goto"
-        android:title="@string/menu_goto" />
+        android:title="@string/menu_goto_page" />
     <item
         android:id="@+id/action_bookmark"
         android:checkable="true"

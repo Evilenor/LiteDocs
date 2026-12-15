@@ -689,8 +689,10 @@ class OfficeViewerActivity : Activity() {
         return (pt / 72f * dpi).toInt()
     }
 
-    private fun paraTextView(p: Para): TextView {
-        val tv = TextView(this)
+    private fun paraTextView(p: Para, reuse: TextView? = null): TextView {
+        val tv = reuse ?: TextView(this)
+        tv.minHeight = 0
+        tv.textDirection = if (p.rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
         val sb = SpannableStringBuilder()
         val bulletWidth = if (p.bullet != null) (14 * resources.displayMetrics.density * textScale).toInt() else 0
         val firstMargin = emuToPx(p.marL + p.indent)
@@ -726,7 +728,6 @@ class OfficeViewerActivity : Activity() {
             "r" -> if (p.rtl) Gravity.START else Gravity.END
             else -> if (p.rtl) Gravity.END else Gravity.START
         }
-        if (p.rtl) tv.textDirection = View.TEXT_DIRECTION_RTL
         return tv
     }
 
@@ -749,7 +750,7 @@ class OfficeViewerActivity : Activity() {
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
             return when (val b = blocks[position]) {
-                is DocBlock.ParaBlock -> paraTextView(b.para)
+                is DocBlock.ParaBlock -> paraTextView(b.para, convertView as? TextView)
                 is DocBlock.TableBlock -> tableView(b)
                 is DocBlock.ImageBlock -> imageView(position, b, convertView as? ImageView)
             }

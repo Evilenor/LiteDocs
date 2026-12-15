@@ -117,6 +117,7 @@
     <string name="recent_resume">Slide %1$d of %2$d · %3$s</string>
     <string name="recent_gone">That file is no longer available</string>
     <string name="menu_goto">Go to slide…</string>
+    <string name="menu_goto_page">Go to page…</string>
     <string name="goto_title">Go to slide</string>
     <string name="goto_hint">1 – %1$d</string>
     <string name="goto_go">Go</string>
@@ -132,6 +133,7 @@
     <string name="time_day">%1$dd ago</string>
 
     <string name="menu_search">Search slides…</string>
+    <string name="menu_search_doc">Search document…</string>
     <string name="search_hint">Find text in presentation…</string>
     <string name="search_none">No matching slides found</string>
     <string name="search_match">Slide %1$d · %2$s</string>

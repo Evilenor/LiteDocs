@@ -117,6 +117,7 @@
     <string name="recent_resume">اسلاید %1$d از %2$d · %3$s</string>
     <string name="recent_gone">این فایل دیگر در دسترس نیست</string>
     <string name="menu_goto">رفتن به اسلاید…</string>
+    <string name="menu_goto_page">رفتن به صفحه…</string>
     <string name="goto_title">رفتن به اسلاید</string>
     <string name="goto_hint">۱ تا %1$d</string>
     <string name="goto_go">برو</string>
@@ -132,6 +133,7 @@
     <string name="time_day">%1$d روز پیش</string>
 
     <string name="menu_search">جستجو در اسلایدها…</string>
+    <string name="menu_search_doc">جستجو در سند…</string>
     <string name="search_hint">جستجوی متن در پرزنتیشن…</string>
     <string name="search_none">اسلایدی با این متن پیدا نشد</string>
     <string name="search_match">اسلاید %1$d · %2$s</string>
