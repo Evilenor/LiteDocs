@@ -875,10 +875,12 @@ class OfficeViewerActivity : Activity() {
                 })
             }
             if (!sheetScrollViews.contains(scroll)) sheetScrollViews.add(scroll)
-            scroll.scrollTo(sheetScrollX, 0)
             val row = LinearLayout(this@OfficeViewerActivity).apply { orientation = LinearLayout.HORIZONTAL }
             scroll.removeAllViews()
             scroll.addView(row)
+            // A freshly created row has no measured width yet, so scrollTo() would clamp to 0
+            // and the row would appear at column A while every other row stays panned.
+            syncHorizontalScroll(scroll)
             if (position == 0) {
                 for (c in 0 until sheet.maxCol) {
                     row.addView(headerCell(colName(c), sheet.colWidths.getOrElse(c) { 8.43f }, dp))
@@ -906,6 +908,19 @@ class OfficeViewerActivity : Activity() {
                 }
             }
             return scroll
+        }
+
+        /**
+         * Applies the sheet-wide horizontal offset to a row. Rows are created before they are
+         * measured, so the first scrollTo() clamps to 0; repeating it after layout keeps every
+         * row on the same column.
+         */
+        private fun syncHorizontalScroll(scroll: HorizontalScrollView) {
+            if (sheetScrollX == 0) return
+            scroll.scrollTo(sheetScrollX, 0)
+            scroll.post {
+                if (scroll.scrollX != sheetScrollX) scroll.scrollTo(sheetScrollX, 0)
+            }
         }
 
         private fun colName(c: Int): String {
