@@ -174,6 +174,8 @@ class ZoomableListView @JvmOverloads constructor(
 
         if (e.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
             multiTouch = true
+            // From now on the gesture belongs to this view, even if one finger is lifted again.
+            handlingGesture = true
             if (!zoomedBefore) {
                 // A second finger arrived while the list was tracking a normal scroll.
                 cancelListGesture(e)
