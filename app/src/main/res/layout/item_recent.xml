@@ -15,6 +15,7 @@
     android:paddingBottom="8dp">
 
     <ImageView
+        android:id="@+id/ivRecentIcon"
         android:layout_width="34dp"
         android:layout_height="34dp"
         android:importantForAccessibility="no"
@@ -45,6 +46,17 @@
             android:singleLine="true"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
+
+        <ProgressBar
+            android:id="@+id/pbRecent"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="44dp"
+            android:max="100"
+            android:progressDrawable="@drawable/bg_progress"
+            android:visibility="gone" />
     </LinearLayout>
 
     <ImageButton

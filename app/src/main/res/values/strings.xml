@@ -108,6 +108,8 @@
     <string name="home_scan_sub">Camera to clean PDF</string>
     <string name="home_pdf_sub">Photos into one PDF</string>
     <string name="recent_title">Recent</string>
+    <string name="continue_reading">Continue reading</string>
+    <string name="continue_resume">Resume · %1$d%% read</string>
     <string name="recent_clear">Clear</string>
     <plurals name="recent_slides">
         <item quantity="one">%d slide</item>
@@ -254,6 +256,11 @@
     <string name="recent_kind_doc">Document</string>
     <string name="recent_kind_sheet">Spreadsheet</string>
     <string name="recent_kind_pdf">PDF</string>
+    <string name="recent_kind_comic">Comic</string>
+    <string name="menu_reading_options">Reading options…</string>
+    <string name="reader_theme">Theme</string>
+    <string name="reader_text_size">Text size</string>
+    <string name="reader_brightness">Brightness</string>
 
     <string name="comic_title">Comic reader</string>
     <string name="library_title">Library</string>

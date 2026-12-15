@@ -458,6 +458,7 @@ class LibraryActivity : Activity() {
             val tvMeta = v.findViewById<TextView>(R.id.tvMeta)
             val tvStatus = v.findViewById<TextView>(R.id.tvStatus)
             val ivCover = v.findViewById<ImageView>(R.id.ivCover)
+            val pbBook = v.findViewById<ProgressBar>(R.id.pbBook)
 
             tvTitle.text = e.title.ifEmpty { e.name }
             tvAuthor.text = e.author.ifEmpty { e.series }
@@ -468,6 +469,13 @@ class LibraryActivity : Activity() {
                 if (pct > 0) append(" · ").append(pct).append("%")
             }
             tvMeta.text = meta
+            val pctNow = readPercent(e.uri)
+            if (pctNow > 0) {
+                pbBook.progress = pctNow
+                pbBook.visibility = View.VISIBLE
+            } else {
+                pbBook.visibility = View.GONE
+            }
             tvStatus.text = getString(
                 when (e.status) {
                     LibraryStore.STATUS_READING -> R.string.library_status_reading
@@ -476,7 +484,6 @@ class LibraryActivity : Activity() {
                 }
             )
             ivCover.setImageDrawable(null)
-            ivCover.setBackgroundColor(resources.getColor(R.color.surface_dark))
             val cp = e.coverPath
             if (cp.isNotEmpty()) {
                 io.execute {

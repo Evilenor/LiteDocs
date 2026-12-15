@@ -57,6 +57,7 @@ class PdfViewerActivity : Activity() {
     private var startPage = 0
     private var keepAwake = false
     private var night = false
+    private var overlayTheme = 0
     private var adapter: PageAdapter? = null
 
     private val hideCounter = Runnable {
@@ -76,6 +77,9 @@ class PdfViewerActivity : Activity() {
         progressBar = findViewById(R.id.progressBar)
         dimOverlay = findViewById(R.id.dimOverlay)
         night = UiHelper.isNightMode(this)
+        overlayTheme = UiHelper.overlayTheme(this)
+        night = overlayTheme == 2
+        UiHelper.applyReaderBrightness(this)
         applyNight()
 
         findViewById<View>(R.id.btnBack).setOnClickListener { onBackPressed() }
@@ -294,10 +298,9 @@ class PdfViewerActivity : Activity() {
                     true
                 }
                 R.id.action_reset_zoom -> { list.resetZoom(); true }
+                R.id.action_reading -> { showReadingPanel(); true }
                 R.id.action_night_mode -> {
-                    night = !night
-                    UiHelper.setNightMode(this, night)
-                    applyNight()
+                    applyOverlayTheme(if (overlayTheme == 2) 0 else 2)
                     true
                 }
                 R.id.action_keep_awake -> {
@@ -330,9 +333,35 @@ class PdfViewerActivity : Activity() {
         }
     }
 
-    /** Night mode dims the rendered pages; the chrome is already dark. */
+    /** Reading theme tints the rendered pages; the chrome is already dark. */
     private fun applyNight() {
-        dimOverlay.visibility = if (night) View.VISIBLE else View.GONE
+        UiHelper.applyOverlayTheme(dimOverlay, overlayTheme)
+    }
+
+    private fun applyOverlayTheme(idx: Int) {
+        overlayTheme = idx
+        night = idx == 2
+        UiHelper.setOverlayTheme(this, idx)
+        applyNight()
+    }
+
+    private fun showReadingPanel() {
+        ReaderPanel.show(
+            activity = this,
+            themeLabels = listOf(
+                getString(R.string.theme_day),
+                getString(R.string.theme_sepia),
+                getString(R.string.theme_night)
+            ),
+            selectedTheme = overlayTheme,
+            textScalePercent = null,
+            initialKeepAwake = keepAwake,
+            onTheme = { applyOverlayTheme(it) },
+            onKeepAwake = { on ->
+                keepAwake = on
+                UiHelper.setKeepAwake(this, on)
+            }
+        )
     }
 
     private fun sharePdf() {

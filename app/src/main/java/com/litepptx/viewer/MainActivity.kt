@@ -23,6 +23,7 @@ import android.widget.AbsListView
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.ProgressBar
@@ -71,6 +72,11 @@ class MainActivity : Activity() {
     private lateinit var ivHeart: View
     private lateinit var recentSection: View
     private lateinit var recentList: LinearLayout
+    private lateinit var continueCard: View
+    private lateinit var tvContinueName: TextView
+    private lateinit var tvContinueMeta: TextView
+    private lateinit var pbContinue: ProgressBar
+    private lateinit var ivContinueIcon: ImageView
     private lateinit var bookmarkSection: View
     private lateinit var bookmarkList: LinearLayout
     private lateinit var tvBookmarkEmpty: TextView
@@ -81,6 +87,7 @@ class MainActivity : Activity() {
     private var openedFromHome = false
     private var keepAwake = false
     private var night = false
+    private var overlayTheme = 0
     private var searchGen = 0
     private var recentSort = 0 // 0 recency, 1 name, 2 type
     private var firstShownAt = 0L // elapsedRealtime when the first deck was shown
@@ -145,13 +152,20 @@ class MainActivity : Activity() {
         btnUpdate = findViewById(R.id.btnUpdate)
         moreBadge = findViewById(R.id.moreBadge)
         dimOverlay = findViewById(R.id.dimOverlay)
-        night = UiHelper.isNightMode(this)
+        overlayTheme = UiHelper.overlayTheme(this)
+        night = overlayTheme == 2
+        UiHelper.applyReaderBrightness(this)
         applyNight()
         btnUpdate.setOnClickListener { onUpdateClick() }
         donateCard = findViewById(R.id.donateCard)
         ivHeart = findViewById(R.id.ivHeart)
         recentSection = findViewById(R.id.recentSection)
         recentList = findViewById(R.id.recentList)
+        continueCard = findViewById(R.id.continueCard)
+        tvContinueName = findViewById(R.id.tvContinueName)
+        tvContinueMeta = findViewById(R.id.tvContinueMeta)
+        pbContinue = findViewById(R.id.pbContinue)
+        ivContinueIcon = findViewById(R.id.ivContinueIcon)
         bookmarkSection = findViewById(R.id.bookmarkSection)
         bookmarkList = findViewById(R.id.bookmarkList)
         tvBookmarkEmpty = findViewById(R.id.tvBookmarkEmpty)
@@ -503,6 +517,7 @@ class MainActivity : Activity() {
             isVisible = hasDeck
             isChecked = keepAwake
         }
+        menu.findItem(R.id.action_reading)?.isVisible = hasDeck
         menu.findItem(R.id.action_night_mode)?.isChecked = night
         // While an update is waiting, the menu entry becomes the action itself.
         updInfo?.let { u ->
@@ -541,10 +556,9 @@ class MainActivity : Activity() {
                 R.id.action_donate -> { openDonate(); true }
                 R.id.action_share -> { share(); true }
                 R.id.action_reset_zoom -> { list.resetZoom(); true }
+                R.id.action_reading -> { showReadingPanel(); true }
                 R.id.action_night_mode -> {
-                    night = !night
-                    UiHelper.setNightMode(this, night)
-                    applyNight()
+                    applyOverlayTheme(if (overlayTheme == 2) 0 else 2)
                     true
                 }
                 R.id.action_keep_awake -> {
@@ -560,7 +574,33 @@ class MainActivity : Activity() {
 
     /** Night mode dims the rendered slides; the home screen is already dark. */
     private fun applyNight() {
-        dimOverlay.visibility = if (night) View.VISIBLE else View.GONE
+        UiHelper.applyOverlayTheme(dimOverlay, overlayTheme)
+    }
+
+    private fun applyOverlayTheme(idx: Int) {
+        overlayTheme = idx
+        night = idx == 2
+        UiHelper.setOverlayTheme(this, idx)
+        applyNight()
+    }
+
+    private fun showReadingPanel() {
+        ReaderPanel.show(
+            activity = this,
+            themeLabels = listOf(
+                getString(R.string.theme_day),
+                getString(R.string.theme_sepia),
+                getString(R.string.theme_night)
+            ),
+            selectedTheme = overlayTheme,
+            textScalePercent = null,
+            initialKeepAwake = keepAwake,
+            onTheme = { applyOverlayTheme(it) },
+            onKeepAwake = { on ->
+                keepAwake = on
+                UiHelper.setKeepAwake(this, on)
+            }
+        )
     }
 
     private fun openPdfMaker() {
@@ -1064,6 +1104,47 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------------ recent files
 
+    private fun kindIcon(kind: String): Int = when (kind) {
+        "doc" -> R.drawable.ic_doc_tile
+        "sheet" -> R.drawable.ic_sheet_tile
+        "pdf" -> R.drawable.ic_pdf_view
+        "comic" -> R.drawable.ic_comic_tile
+        else -> R.drawable.ic_file_ppt
+    }
+
+    private fun kindLabel(kind: String): String = getString(
+        when (kind) {
+            "doc" -> R.string.recent_kind_doc
+            "sheet" -> R.string.recent_kind_sheet
+            "pdf" -> R.string.recent_kind_pdf
+            "comic" -> R.string.recent_kind_comic
+            else -> R.string.recent_kind_pptx
+        }
+    )
+
+    private fun openRecentEntry(e: RecentStore.Entry) {
+        if (e.kind == "pptx") {
+            load(Uri.parse(e.uri), fromRecent = true, resumeSlide = e.last, fromHome = true)
+        } else {
+            try {
+                val target: Class<*> =
+                    if (e.kind == "comic") ComicViewerActivity::class.java
+                    else if (e.kind == "pdf") PdfViewerActivity::class.java
+                    else OfficeViewerActivity::class.java
+                startActivity(
+                    Intent(this, target).apply {
+                        action = Intent.ACTION_VIEW
+                        setData(Uri.parse(e.uri))
+                        putExtra(OfficeViewerActivity.EXTRA_POS, e.last)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                )
+            } catch (_: Exception) {
+                Toast.makeText(this, R.string.error_loading, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     private fun renderRecent() {
         val entries = when (recentSort) {
             1 -> RecentStore.load(this).sortedBy { it.name.lowercase() }
@@ -1073,6 +1154,27 @@ class MainActivity : Activity() {
             else -> RecentStore.load(this)
         }
         recentList.removeAllViews()
+        // Continue reading hero: freshest file regardless of the list sort order.
+        val latest = RecentStore.load(this).firstOrNull()
+        if (latest == null) {
+            continueCard.visibility = View.GONE
+        } else {
+            continueCard.visibility = View.VISIBLE
+            tvContinueName.text = latest.name
+            ivContinueIcon.setImageResource(kindIcon(latest.kind))
+            val t = relativeTime(latest.time)
+            if (latest.slides > 0) {
+                val pct = ((latest.last + 1) * 100L / latest.slides).toInt().coerceIn(0, 100)
+                tvContinueMeta.text = "${kindLabel(latest.kind)} · ${latest.last + 1}/${latest.slides} · $pct% · $t"
+                pbContinue.max = 100
+                pbContinue.progress = pct
+                pbContinue.visibility = View.VISIBLE
+            } else {
+                tvContinueMeta.text = "${kindLabel(latest.kind)} · $t"
+                pbContinue.visibility = View.GONE
+            }
+            continueCard.setOnClickListener { openRecentEntry(latest) }
+        }
         if (entries.isEmpty()) {
             recentSection.visibility = View.GONE
             return
@@ -1098,28 +1200,16 @@ class MainActivity : Activity() {
                 val countStr = resources.getQuantityString(countRes, e.slides, e.slides)
                 getString(R.string.recent_meta, countStr, t)
             }
-            row.setOnClickListener {
-                if (e.kind == "pptx") {
-                    load(Uri.parse(e.uri), fromRecent = true, resumeSlide = e.last, fromHome = true)
-                } else {
-                    try {
-                        val target: Class<*> =
-                            if (e.kind == "comic") ComicViewerActivity::class.java
-                            else if (e.kind == "pdf") PdfViewerActivity::class.java
-                            else OfficeViewerActivity::class.java
-                        startActivity(
-                            Intent(this, target).apply {
-                                action = Intent.ACTION_VIEW
-                                setData(Uri.parse(e.uri))
-                                putExtra(OfficeViewerActivity.EXTRA_POS, e.last)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            }
-                        )
-                    } catch (_: Exception) {
-                        Toast.makeText(this, R.string.error_loading, Toast.LENGTH_SHORT).show()
-                    }
-                }
+            row.findViewById<ImageView>(R.id.ivRecentIcon).setImageResource(kindIcon(e.kind))
+            val pb = row.findViewById<ProgressBar>(R.id.pbRecent)
+            if (e.slides > 0) {
+                pb.max = e.slides
+                pb.progress = (e.last + 1).coerceIn(0, e.slides)
+                pb.visibility = View.VISIBLE
+            } else {
+                pb.visibility = View.GONE
             }
+            row.setOnClickListener { openRecentEntry(e) }
             row.setOnLongClickListener { showRecentDetails(e); true }
             row.findViewById<View>(R.id.btnRecentRemove).setOnClickListener {
                 RecentStore.remove(this, e.uri)

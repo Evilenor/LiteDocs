@@ -76,6 +76,53 @@ object UiHelper {
         return Color.rgb(ch(Color.red(fill)), ch(Color.green(fill)), ch(Color.blue(fill)))
     }
 
+    // ------------------------------------------------------------------ reader brightness
+
+    /** Screen brightness kept in prefs: -1 means follow the system setting. */
+    fun readerBrightness(ctx: Context): Float =
+        ctx.getSharedPreferences("lite", Context.MODE_PRIVATE).getFloat("reader_brightness", -1f)
+
+    fun applyReaderBrightness(a: Activity) {
+        val v = readerBrightness(a)
+        val lp = a.window.attributes
+        lp.screenBrightness = if (v < 0f) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE else v
+        a.window.attributes = lp
+    }
+
+    fun setReaderBrightness(ctx: Context, v: Float) {
+        ctx.getSharedPreferences("lite", Context.MODE_PRIVATE).edit().putFloat("reader_brightness", v).apply()
+    }
+
+    // ------------------------------------------------------------------ overlay themes (rendered pages)
+
+    /** 0 day, 1 sepia, 2 night for viewers whose pages are pre-rendered images. */
+    fun overlayTheme(ctx: Context): Int {
+        val p = ctx.getSharedPreferences("lite", Context.MODE_PRIVATE)
+        val v = p.getInt("reader_overlay3", -1)
+        return if (v in 0..2) v else if (p.getBoolean("night_mode", false)) 2 else 0
+    }
+
+    fun setOverlayTheme(ctx: Context, idx: Int) {
+        ctx.getSharedPreferences("lite", Context.MODE_PRIVATE).edit()
+            .putInt("reader_overlay3", idx)
+            .putBoolean("night_mode", idx == 2)
+            .apply()
+    }
+
+    fun applyOverlayTheme(overlay: View, idx: Int) {
+        when (idx) {
+            1 -> {
+                overlay.setBackgroundColor(0x2EC89B5A.toInt())
+                overlay.visibility = View.VISIBLE
+            }
+            2 -> {
+                overlay.setBackgroundColor(0x80000000.toInt())
+                overlay.visibility = View.VISIBLE
+            }
+            else -> overlay.visibility = View.GONE
+        }
+    }
+
     fun displayName(ctx: Context, uri: Uri): String? {
         if (uri.scheme == "content") {
             try {

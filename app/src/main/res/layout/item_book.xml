@@ -2,19 +2,25 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?android:attr/selectableItemBackground"
+    android:layout_marginStart="16dp"
+    android:layout_marginTop="4dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_tile"
+    android:foreground="?android:attr/selectableItemBackground"
     android:minHeight="72dp"
     android:orientation="horizontal"
-    android:paddingStart="16dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="8dp">
+    android:paddingStart="12dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="10dp">
 
     <ImageView
         android:id="@+id/ivCover"
-        android:layout_width="48dp"
-        android:layout_height="64dp"
-        android:background="@color/surface_dark"
+        android:layout_width="52dp"
+        android:layout_height="70dp"
+        android:background="@drawable/bg_book_cover"
+        android:clipToOutline="true"
         android:scaleType="centerCrop" />
 
     <LinearLayout
@@ -50,6 +56,16 @@
             android:maxLines="1"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
+
+        <ProgressBar
+            android:id="@+id/pbBook"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="6dp"
+            android:max="100"
+            android:progressDrawable="@drawable/bg_progress"
+            android:visibility="gone" />
     </LinearLayout>
 
     <TextView

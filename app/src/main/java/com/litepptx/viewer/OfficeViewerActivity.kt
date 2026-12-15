@@ -58,6 +58,7 @@ import com.litepptx.viewer.pptx.Run
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.zip.ZipFile
+import kotlin.math.roundToInt
 
 /**
  * One viewer for Word, Sheets and plain-text files: .docx, .doc, .xlsx, .xls,
@@ -156,6 +157,7 @@ class OfficeViewerActivity : Activity() {
         themeMode = getSharedPreferences("lite", MODE_PRIVATE).getInt("read_theme", -1)
         if (themeMode < 0) themeMode = if (UiHelper.isNightMode(this)) 1 else 0
         night = themeMode == 1 || themeMode == 3
+        UiHelper.applyReaderBrightness(this)
         applyNight()
 
         val savedUri = savedInstanceState?.getString("uri")
@@ -211,21 +213,38 @@ class OfficeViewerActivity : Activity() {
         else -> color
     }
 
-    /** Tap once cycles day -> night -> sepia -> console. */
-    private fun cycleTheme() {
-        themeMode = (themeMode + 1) % 4
-        getSharedPreferences("lite", MODE_PRIVATE).edit().putInt("read_theme", themeMode).apply()
-        UiHelper.setNightMode(this, themeMode == 1)
-        applyNight()
-        val name = getString(
-            when (themeMode) {
-                1 -> R.string.theme_night
-                2 -> R.string.theme_sepia
-                3 -> R.string.theme_console
-                else -> R.string.theme_day
+    /** Reading options: theme segments, text size, brightness and keep-screen-on. */
+    private fun showReadingPanel() {
+        ReaderPanel.show(
+            activity = this,
+            themeLabels = listOf(
+                getString(R.string.theme_day),
+                getString(R.string.theme_night),
+                getString(R.string.theme_sepia),
+                getString(R.string.theme_console)
+            ),
+            selectedTheme = themeMode,
+            textScalePercent = (textScale * 100).roundToInt(),
+            initialKeepAwake = keepAwake,
+            onTheme = { idx ->
+                themeMode = idx
+                getSharedPreferences("lite", MODE_PRIVATE).edit().putInt("read_theme", themeMode).apply()
+                UiHelper.setNightMode(this, themeMode == 1)
+                applyNight()
+            },
+            onTextScalePercent = { pct -> setTextScalePercent(pct) },
+            onKeepAwake = { on ->
+                keepAwake = on
+                UiHelper.setKeepAwake(this, on)
             }
         )
-        Toast.makeText(this, getString(R.string.theme_current, name), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun setTextScalePercent(pct: Int) {
+        textScale = (pct / 100f).coerceIn(0.8f, 1.6f)
+        getSharedPreferences("lite", MODE_PRIVATE).edit().putFloat("office_text_scale", textScale).apply()
+        (adapter as? DocAdapter)?.refresh()
+        (adapter as? SheetAdapter)?.refresh()
     }
 
     private fun counterText(): String {
@@ -626,7 +645,7 @@ class OfficeViewerActivity : Activity() {
                     applyNight()
                     true
                 }
-                R.id.action_theme -> { cycleTheme(); true }
+                R.id.action_theme -> { showReadingPanel(); true }
                 R.id.action_contents -> { showContents(); true }
                 R.id.action_read_aloud -> { toggleReadAloud(); true }
                 R.id.action_tts_rate -> { cycleTtsRate(); true }
