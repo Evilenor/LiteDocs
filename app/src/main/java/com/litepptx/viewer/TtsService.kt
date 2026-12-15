@@ -145,12 +145,15 @@ class TtsService : Service(), TextToSpeech.OnInitListener {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
         }
-        val n = builder
+        builder
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentTitle(getString(R.string.tts_reading))
             .setContentText(title.ifEmpty { getString(R.string.tts_reading) })
             .setOngoing(true)
-            .addAction(
+        // Notification actions need API 23; below that the notification still
+        // shows, and reading stops from the reader menu instead.
+        if (Build.VERSION.SDK_INT >= 23) {
+            builder.addAction(
                 Notification.Action.Builder(
                     android.graphics.drawable.Icon.createWithResource(
                         this, android.R.drawable.ic_menu_close_clear_cancel
@@ -158,7 +161,8 @@ class TtsService : Service(), TextToSpeech.OnInitListener {
                     getString(R.string.tts_stop), stopPi
                 ).build()
             )
-            .build()
+        }
+        val n = builder.build()
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         } else {
