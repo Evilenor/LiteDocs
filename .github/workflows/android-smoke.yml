@@ -61,11 +61,7 @@ jobs:
             grep -q 'Library' window.xml
             grep -q 'Quotes' window.xml
             adb exec-out screencap -p > home-api${{ matrix.api }}.png
-            if adb logcat -d -s AndroidRuntime:E | grep -q 'FATAL EXCEPTION'; then
-              echo "App crashed during launch" >&2
-              adb logcat -d -s AndroidRuntime:E
-              exit 1
-            fi
+            if adb logcat -d -s AndroidRuntime:E | grep -q 'FATAL EXCEPTION'; then echo "App crashed during launch"; adb logcat -d -s AndroidRuntime:E; exit 1; fi
             echo "Smoke launch passed on API ${{ matrix.api }}"
 
       - name: Upload smoke evidence
