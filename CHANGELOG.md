@@ -3,6 +3,17 @@
 All notable changes to LiteDocs. Versions follow [semantic versioning](https://semver.org/).
 Release notes for each version live in [`release-notes/`](release-notes/).
 
+## [2.0.1] - 2026-12-26
+
+Small follow-up to 2.0.0, verified on real GitHub-hosted Android emulators.
+
+### Changed
+- **Home and library wording now reflects the universal reader**: the primary card says **Open a file** with “Books, Office, HTML & more”, the document tile says “Books, HTML, Office & text”, and the Library subtitle says “Books, documents and comics”. Previously these still sounded like a PowerPoint-only app.
+- Added a manually dispatched **Android Emulator Smoke** workflow. It builds a debug APK on GitHub, boots clean API 30 and API 35 emulators, installs LiteDocs, launches the home screen, asserts Open/Library/Quotes in the UI hierarchy, checks for a fatal exception, and uploads screenshots/UI XML as evidence. Both API levels passed.
+
+### Verified
+- See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the release hash, package/version/signer checks, test totals, smoke evidence, and what remains untested on physical hardware.
+
 ## [2.0.0] - 2026-12-26
 
 The reading-experience release: a calmer, smarter home and library, deep reading controls, a paged manga reader, safe HTML, DRM-free MOBI 6, Android 15 PDF search — and still a dependency-free APK around 300 KB with a hard CI budget of 500,000 bytes.
