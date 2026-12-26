@@ -278,6 +278,25 @@
     <string name="reader_brightness_system">System</string>
 
     <string name="comic_title">Comic reader</string>
+    <string name="comic_layout_title">Comic layout</string>
+    <string name="comic_layout_menu">Comic layout…</string>
+    <string name="comic_mode">Reading mode</string>
+    <string name="comic_mode_paged">Paged</string>
+    <string name="comic_mode_webtoon">Webtoon</string>
+    <string name="comic_direction">Reading direction</string>
+    <string name="comic_direction_ltr">Left to right</string>
+    <string name="comic_direction_rtl">Right to left</string>
+    <string name="comic_pages">Page layout</string>
+    <string name="comic_pages_single">Single</string>
+    <string name="comic_pages_double">Double page</string>
+    <string name="comic_fit">Page fit</string>
+    <string name="comic_fit_page">Whole page</string>
+    <string name="comic_fit_width">Fit width</string>
+    <string name="comic_fit_height">Fit height</string>
+    <string name="comic_panel_hint">Direction, spreads and fit apply to paged reading. Webtoon scrolls pages at full width.</string>
+    <string name="comic_page_failed">Page %1$d could not be displayed</string>
+    <string name="comic_page_description">Page %1$d of %2$d</string>
+    <string name="comic_spread_description">Pages %1$d–%2$d of %3$d</string>
     <string name="library_title">Library</string>
     <string name="library_sub">Books and comics</string>
     <string name="library_search_hint">Search title or author</string>

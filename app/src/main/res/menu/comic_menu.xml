@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_goto"
+        android:title="@string/goto_page_title" />
+    <item
+        android:id="@+id/action_comic_layout"
+        android:title="@string/comic_layout_menu" />
+    <item
+        android:id="@+id/action_reading"
+        android:title="@string/menu_reading_options" />
+    <item
+        android:id="@+id/action_reset_zoom"
+        android:title="@string/menu_reset_zoom" />
+</menu>
