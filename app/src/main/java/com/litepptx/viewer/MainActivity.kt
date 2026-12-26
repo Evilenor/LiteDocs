@@ -289,14 +289,27 @@ class MainActivity : Activity() {
         val byName = OfficeKind.fromName(UiHelper.displayName(this, uri) ?: uri.lastPathSegment)
         if (byName != OfficeKind.UNSUPPORTED) return byName
         return when (mime) {
-            "application/vnd.openxmlformats-officedocument.presentationml.presentation" -> OfficeKind.PPTX
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            "application/vnd.ms-powerpoint.presentation.macroEnabled.12",
+            "application/vnd.ms-powerpoint.presentation.macroenabled.12",
+            "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
+            "application/vnd.openxmlformats-officedocument.presentationml.template" -> OfficeKind.PPTX
             "application/pdf" -> OfficeKind.PDF
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.ms-word.document.macroEnabled.12",
+            "application/vnd.ms-word.document.macroenabled.12",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.ms-excel.sheet.macroEnabled.12",
+            "application/vnd.ms-excel.sheet.macroenabled.12",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
             "application/msword", "application/vnd.ms-excel", "application/vnd.ms-powerpoint",
-            "text/plain", "text/csv", "application/rtf", "text/markdown",
+            "text/plain", "text/csv", "text/html", "application/xhtml+xml",
+            "application/rtf", "text/markdown",
             "application/epub+zip", "application/fb2+xml",
-            "application/vnd.oasis.opendocument.text" -> OfficeKind.OFFICE
+            "application/vnd.oasis.opendocument.text",
+            "application/vnd.oasis.opendocument.text-template",
+            "application/vnd.oasis.opendocument.text-flat-xml" -> OfficeKind.OFFICE
             "application/x-cbz" -> OfficeKind.COMIC
             else -> OfficeKind.UNSUPPORTED
         }
@@ -398,18 +411,32 @@ class MainActivity : Activity() {
                 Intent.EXTRA_MIME_TYPES,
                 arrayOf(
                     "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                    "application/vnd.ms-powerpoint.presentation.macroEnabled.12",
+                    "application/vnd.ms-powerpoint.presentation.macroenabled.12",
+                    "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
+                    "application/vnd.openxmlformats-officedocument.presentationml.template",
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "application/vnd.ms-word.document.macroEnabled.12",
+                    "application/vnd.ms-word.document.macroenabled.12",
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "application/vnd.ms-excel.sheet.macroEnabled.12",
+                    "application/vnd.ms-excel.sheet.macroenabled.12",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
                     "application/msword",
                     "application/vnd.ms-excel",
                     "application/vnd.ms-powerpoint",
                     "text/plain",
                     "text/csv",
+                    "text/html",
+                    "application/xhtml+xml",
                     "application/rtf",
                     "text/markdown",
                     "application/epub+zip",
                     "application/fb2+xml",
                     "application/vnd.oasis.opendocument.text",
+                    "application/vnd.oasis.opendocument.text-template",
+                    "application/vnd.oasis.opendocument.text-flat-xml",
                     "application/x-cbz",
                     "application/octet-stream"
                 )

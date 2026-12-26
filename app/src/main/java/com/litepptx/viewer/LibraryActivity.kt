@@ -519,7 +519,12 @@ class LibraryActivity : Activity() {
 
     companion object {
         const val REQ_TREE = 1101
-        private val BOOK_EXTS = setOf("epub", "fb2", "odt", "cbz", "docx", "pdf", "txt", "md", "markdown", "rtf")
+        private val BOOK_EXTS = setOf(
+            "epub", "fb2", "odt", "ott", "fodt", "cbz",
+            "docx", "docm", "dotx", "xlsx", "xlsm", "xltx", "pptx", "pptm", "ppsx", "potx",
+            "pdf", "txt", "md", "markdown", "rtf", "html", "htm", "xhtml",
+            "doc", "xls", "ppt", "csv"
+        )
         private val IMG_EXTS = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp")
     }
 }

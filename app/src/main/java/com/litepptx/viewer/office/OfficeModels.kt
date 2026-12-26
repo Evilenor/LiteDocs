@@ -11,13 +11,18 @@ enum class OfficeKind {
         fun fromName(name: String?): OfficeKind {
             val n = name?.substringAfterLast('/')?.substringAfterLast('\\')?.lowercase() ?: return UNSUPPORTED
             return when {
-                n.endsWith(".pptx") -> PPTX
+                n.endsWith(".pptx") || n.endsWith(".pptm") || n.endsWith(".ppsx") ||
+                    n.endsWith(".potx") -> PPTX
                 n.endsWith(".pdf") -> PDF
-                n.endsWith(".docx") || n.endsWith(".xlsx") || n.endsWith(".doc") ||
+                n.endsWith(".docx") || n.endsWith(".docm") || n.endsWith(".dotx") ||
+                    n.endsWith(".xlsx") || n.endsWith(".xlsm") || n.endsWith(".xltx") ||
+                    n.endsWith(".doc") ||
                     n.endsWith(".xls") || n.endsWith(".ppt") || n.endsWith(".txt") ||
                     n.endsWith(".csv") || n.endsWith(".rtf") || n.endsWith(".md") ||
                     n.endsWith(".markdown") || n.endsWith(".epub") || n.endsWith(".fb2") ||
-                    n.endsWith(".odt") -> OFFICE
+                    n.endsWith(".fb2.zip") || n.endsWith(".odt") || n.endsWith(".ott") ||
+                    n.endsWith(".fodt") || n.endsWith(".html") || n.endsWith(".htm") ||
+                    n.endsWith(".xhtml") -> OFFICE
                 n.endsWith(".cbz") -> COMIC
                 else -> UNSUPPORTED
             }

@@ -50,6 +50,9 @@ object TextFormats {
         return DocDocument(blocks, null)
     }
 
+    /** Safe, script-free HTML conversion into the shared block model. */
+    fun parseHtml(text: String): DocDocument = HtmlText.parse(text)
+
     // ------------------------------------------------------------------ .csv (RFC 4180)
 
     fun parseCsv(text: String): Workbook {

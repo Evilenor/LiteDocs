@@ -36,6 +36,10 @@
                 <data android:scheme="content" />
                 <data android:scheme="file" />
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+                <data android:mimeType="application/vnd.ms-powerpoint.presentation.macroEnabled.12" />
+                <data android:mimeType="application/vnd.ms-powerpoint.presentation.macroenabled.12" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.slideshow" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.template" />
             </intent-filter>
 
             <!-- Apps that hand over the file without a proper MIME type -->
@@ -49,6 +53,12 @@
                 <data android:mimeType="*/*" />
                 <data android:pathPattern=".*\\.pptx" />
                 <data android:pathPattern=".*\\.PPTX" />
+                <data android:pathPattern=".*\\.pptm" />
+                <data android:pathPattern=".*\\.PPTM" />
+                <data android:pathPattern=".*\\.ppsx" />
+                <data android:pathPattern=".*\\.PPSX" />
+                <data android:pathPattern=".*\\.potx" />
+                <data android:pathPattern=".*\\.POTX" />
             </intent-filter>
 
             <!-- "Share" menu -->
@@ -56,6 +66,10 @@
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+                <data android:mimeType="application/vnd.ms-powerpoint.presentation.macroEnabled.12" />
+                <data android:mimeType="application/vnd.ms-powerpoint.presentation.macroenabled.12" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.slideshow" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.template" />
             </intent-filter>
         </activity>
 
@@ -146,6 +160,16 @@
                 <data android:mimeType="application/epub+zip" />
                 <data android:mimeType="application/fb2+xml" />
                 <data android:mimeType="application/vnd.oasis.opendocument.text" />
+                <data android:mimeType="application/vnd.oasis.opendocument.text-template" />
+                <data android:mimeType="application/vnd.oasis.opendocument.text-flat-xml" />
+                <data android:mimeType="application/vnd.ms-word.document.macroEnabled.12" />
+                <data android:mimeType="application/vnd.ms-word.document.macroenabled.12" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.template" />
+                <data android:mimeType="application/vnd.ms-excel.sheet.macroEnabled.12" />
+                <data android:mimeType="application/vnd.ms-excel.sheet.macroenabled.12" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.template" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="application/xhtml+xml" />
             </intent-filter>
 
             <!-- Apps that hand over the file without a proper MIME type -->
@@ -183,6 +207,26 @@
                 <data android:pathPattern=".*\\.FB2" />
                 <data android:pathPattern=".*\\.odt" />
                 <data android:pathPattern=".*\\.ODT" />
+                <data android:pathPattern=".*\\.ott" />
+                <data android:pathPattern=".*\\.OTT" />
+                <data android:pathPattern=".*\\.fodt" />
+                <data android:pathPattern=".*\\.FODT" />
+                <data android:pathPattern=".*\\.html" />
+                <data android:pathPattern=".*\\.HTML" />
+                <data android:pathPattern=".*\\.htm" />
+                <data android:pathPattern=".*\\.HTM" />
+                <data android:pathPattern=".*\\.xhtml" />
+                <data android:pathPattern=".*\\.XHTML" />
+                <data android:pathPattern=".*\\.docm" />
+                <data android:pathPattern=".*\\.DOCM" />
+                <data android:pathPattern=".*\\.dotx" />
+                <data android:pathPattern=".*\\.DOTX" />
+                <data android:pathPattern=".*\\.xlsm" />
+                <data android:pathPattern=".*\\.XLSM" />
+                <data android:pathPattern=".*\\.xltx" />
+                <data android:pathPattern=".*\\.XLTX" />
+                <data android:pathPattern=".*\\.fb2.zip" />
+                <data android:pathPattern=".*\\.FB2.ZIP" />
             </intent-filter>
 
             <!-- "Share" menu -->
@@ -201,6 +245,16 @@
                 <data android:mimeType="application/epub+zip" />
                 <data android:mimeType="application/fb2+xml" />
                 <data android:mimeType="application/vnd.oasis.opendocument.text" />
+                <data android:mimeType="application/vnd.oasis.opendocument.text-template" />
+                <data android:mimeType="application/vnd.oasis.opendocument.text-flat-xml" />
+                <data android:mimeType="application/vnd.ms-word.document.macroEnabled.12" />
+                <data android:mimeType="application/vnd.ms-word.document.macroenabled.12" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.template" />
+                <data android:mimeType="application/vnd.ms-excel.sheet.macroEnabled.12" />
+                <data android:mimeType="application/vnd.ms-excel.sheet.macroenabled.12" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.template" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="application/xhtml+xml" />
             </intent-filter>
         </activity>
 

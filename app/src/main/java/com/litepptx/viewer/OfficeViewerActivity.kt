@@ -55,6 +55,7 @@ import com.litepptx.viewer.office.Workbook
 import com.litepptx.viewer.office.XlsxParser
 import com.litepptx.viewer.pptx.Para
 import com.litepptx.viewer.pptx.Run
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.zip.ZipFile
@@ -352,14 +353,14 @@ class OfficeViewerActivity : Activity() {
                         f.outputStream().use { dst -> src.copyTo(dst, 64 * 1024) }
                     } ?: throw IllegalStateException("no stream")
                     when (ext) {
-                        "docx" -> {
+                        "docx", "docm", "dotx" -> {
                             val pkg = OoxmlPackage(ZipFile(f), f)
                             parsedDoc = try { DocxParser.parse(pkg) } catch (t: Throwable) {
                                 pkg.close()
                                 throw t
                             }
                         }
-                        "xlsx" -> {
+                        "xlsx", "xlsm", "xltx" -> {
                             val pkg = OoxmlPackage(ZipFile(f), f)
                             parsedWb = try { XlsxParser.parse(pkg) } catch (t: Throwable) {
                                 pkg.close()
@@ -398,6 +399,11 @@ class OfficeViewerActivity : Activity() {
                                 else -> TextFormats.parseTxt(text)
                             }
                         }
+                        "html", "htm", "xhtml" -> {
+                            val text = readText(f)
+                            f.delete()
+                            parsedDoc = TextFormats.parseHtml(text)
+                        }
                         "epub" -> {
                             val pkg = OoxmlPackage(ZipFile(f), f)
                             parsedDoc = try {
@@ -407,12 +413,17 @@ class OfficeViewerActivity : Activity() {
                                 throw t
                             }
                         }
-                        "odt" -> {
+                        "odt", "ott" -> {
                             val pkg = OoxmlPackage(ZipFile(f), f)
                             parsedDoc = try { OdtParser.parse(pkg) } catch (t: Throwable) {
                                 pkg.close()
                                 throw t
                             }
+                        }
+                        "fodt" -> {
+                            val bytes = f.readBytes()
+                            f.delete()
+                            parsedDoc = OdtParser.parseFlat(ByteArrayInputStream(bytes))
                         }
                         "fb2" -> {
                             val imgDir = File(cacheDir, "fb2-$myGen").apply { mkdirs() }
@@ -478,9 +489,23 @@ class OfficeViewerActivity : Activity() {
     }
 
     private fun readText(f: File): String {
-        val bytes = f.readBytes()
-        val text = String(bytes, Charsets.UTF_8)
-        return if (text.startsWith("\uFEFF")) text.substring(1) else text
+        val maxBytes = 16 * 1024 * 1024
+        val length = f.length()
+        val bytes = if (length <= maxBytes) {
+            f.readBytes()
+        } else {
+            val buffer = ByteArray(maxBytes)
+            var offset = 0
+            f.inputStream().use { input ->
+                while (offset < maxBytes) {
+                    val read = input.read(buffer, offset, maxBytes - offset)
+                    if (read <= 0) break
+                    offset += read
+                }
+            }
+            if (offset == maxBytes) buffer else buffer.copyOf(offset)
+        }
+        return TextDecoding.decode(bytes)
     }
 
     /** Legacy text as plain paragraphs, headed by the "formatting lost" note. */
@@ -882,7 +907,11 @@ class OfficeViewerActivity : Activity() {
         val ext = fileName.substringAfterLast('.', "").lowercase()
         val mime = when (ext) {
             "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            "docm" -> "application/vnd.ms-word.document.macroEnabled.12"
+            "dotx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.template"
             "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            "xlsm" -> "application/vnd.ms-excel.sheet.macroEnabled.12"
+            "xltx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.template"
             "doc" -> "application/msword"
             "xls" -> "application/vnd.ms-excel"
             "ppt" -> "application/vnd.ms-powerpoint"
@@ -892,6 +921,11 @@ class OfficeViewerActivity : Activity() {
             "epub" -> "application/epub+zip"
             "fb2" -> "application/fb2+xml"
             "odt" -> "application/vnd.oasis.opendocument.text"
+            "ott" -> "application/vnd.oasis.opendocument.text-template"
+            "fodt" -> "application/vnd.oasis.opendocument.text-flat-xml"
+            "html", "htm" -> "text/html"
+            "xhtml" -> "application/xhtml+xml"
+            "zip" -> "application/zip"
             "cbz" -> "application/x-cbz"
             else -> "text/plain"
         }

@@ -14,7 +14,9 @@ import com.litepptx.viewer.office.DocDocument
 import com.litepptx.viewer.office.OoxmlPackage
 import com.litepptx.viewer.office.TocEntry
 import org.xmlpull.v1.XmlPullParser
+import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.InputStream
 
 /**
  * Lightweight ODT reader: streams content.xml out of the zip into the shared
@@ -30,6 +32,21 @@ object OdtParser {
         val input = pkg.entry("content.xml")
             ?: return DocDocument(emptyList(), pkg, false, emptyList(), BookMeta())
         val styles = parseStyles(pkg)
+        return parseContent(input, pkg, styles)
+    }
+
+    /** Flat ODF text (.fodt) has the same content.xml body in one plain XML file. */
+    fun parseFlat(input: InputStream): DocDocument {
+        val bytes = input.use { it.readBytes() }
+        val styles = parseStyles(ByteArrayInputStream(bytes))
+        return parseContent(ByteArrayInputStream(bytes), null, styles)
+    }
+
+    private fun parseContent(
+        input: InputStream,
+        pkg: OoxmlPackage?,
+        styles: Map<String, Pair<Boolean, Boolean>>
+    ): DocDocument {
         val blocks = ArrayList<DocBlock>()
         val toc = ArrayList<TocEntry>()
         var truncated = false
@@ -123,7 +140,7 @@ object OdtParser {
                             name == "s" -> ensure().append(" ")
                             name == "image" -> {
                                 val href = attr(p, "href") ?: ""
-                                if (href.isNotEmpty() && pkg.hasEntry(href) && blocks.size < MAX_BLOCKS) {
+                                if (href.isNotEmpty() && pkg?.hasEntry(href) == true && blocks.size < MAX_BLOCKS) {
                                     flushBlock()
                                     blocks.add(DocBlock.ImageBlock(Uri.decode(href), 0L, 0L))
                                 }
@@ -168,6 +185,10 @@ object OdtParser {
     /** style name -> (bold, italic) from automatic-styles in content.xml. */
     private fun parseStyles(pkg: OoxmlPackage): Map<String, Pair<Boolean, Boolean>> {
         val input = pkg.entry("content.xml") ?: return emptyMap()
+        return parseStyles(input)
+    }
+
+    private fun parseStyles(input: InputStream): Map<String, Pair<Boolean, Boolean>> {
         val map = HashMap<String, Pair<Boolean, Boolean>>()
         try {
             val p = parser(input)
