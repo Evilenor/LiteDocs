@@ -71,7 +71,7 @@ jobs:
       - name: Build release APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease lintRelease --no-daemon --console=plain
+          ./gradlew testReleaseUnitTest assembleRelease lintRelease --no-daemon --console=plain
 
       - name: Verify package, signature and checksum
         env:
@@ -89,6 +89,44 @@ jobs:
           sha256sum LiteDocs.apk > LiteDocs.apk.sha256
           cat LiteDocs.apk.sha256
           stat --printf='APK size: %s bytes\n' LiteDocs.apk
+
+      - name: Enforce APK size budget and report composition
+        run: |
+          python3 - <<'PY'
+          import collections
+          import os
+          import zipfile
+
+          apk = "LiteDocs.apk"
+          budget = 500_000
+          size = os.path.getsize(apk)
+          buckets = collections.Counter()
+          with zipfile.ZipFile(apk) as archive:
+              for entry in archive.infolist():
+                  name = entry.filename
+                  if name.startswith("classes") and name.endswith(".dex"):
+                      bucket = "DEX"
+                  elif name.startswith("res/"):
+                      bucket = "RES"
+                  elif name == "resources.arsc":
+                      bucket = "ARSC"
+                  elif name == "AndroidManifest.xml":
+                      bucket = "MANIFEST"
+                  elif name.startswith("META-INF/"):
+                      bucket = "META-INF"
+                  elif name.startswith("lib/"):
+                      bucket = "NATIVE"
+                  else:
+                      bucket = "OTHER"
+                  buckets[bucket] += entry.compress_size
+          print(f"APK bytes: {size:,} | hard budget: {budget:,} | headroom: {budget - size:,}")
+          for bucket, amount in sorted(buckets.items(), key=lambda item: -item[1]):
+              print(f"  {bucket:<8} {amount:,} compressed bytes")
+          if buckets.get("NATIVE"):
+              print("::warning::APK contains native libraries")
+          if size > budget:
+              raise SystemExit(f"APK exceeds the 500,000-byte budget: {size:,} bytes")
+          PY
 
       - name: Verify release signing certificate matches previous release
         if: startsWith(github.ref, 'refs/tags/v')

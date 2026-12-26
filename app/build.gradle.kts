@@ -75,6 +75,8 @@ android {
     }
 }
 
-// Zero third-party dependencies on purpose: the whole app uses only the Android platform APIs.
+// Zero runtime dependencies on purpose: the whole app uses only the Android platform APIs.
+// JUnit is test-only and is never packaged into the APK.
 dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

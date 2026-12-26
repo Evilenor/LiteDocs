@@ -1,0 +1,44 @@
+package com.litepptx.viewer.office
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TextFormatsTest {
+    @Test
+    fun firstStrongDirectionRecognizesPersianEnglishAndNumbers() {
+        assertTrue(TextFormats.firstStrongIsRtl("سلام دنیا"))
+        assertFalse(TextFormats.firstStrongIsRtl("Hello world"))
+        assertTrue(TextFormats.firstStrongIsRtl("123 - سلام"))
+        assertFalse(TextFormats.firstStrongIsRtl("123 - Hello"))
+        assertFalse(TextFormats.firstStrongIsRtl("123 !?"))
+    }
+
+    @Test
+    fun csvParserHonoursQuotesCommasNewlinesAndDoubledQuotes() {
+        val rows = TextFormats.parseCsvRows("name,note\n\"A, B\",\"line1\nline2\"\n\"say \"\"hi\"\"\",plain")
+        assertEquals(3, rows.size)
+        assertEquals(listOf("name", "note"), rows[0])
+        assertEquals(listOf("A, B", "line1\nline2"), rows[1])
+        assertEquals(listOf("say \"hi\"", "plain"), rows[2])
+    }
+
+    @Test
+    fun csvParserDropsEmptyTailButKeepsSingleColumnRows() {
+        val rows = TextFormats.parseCsvRows("a,b\n1,2\n\n")
+        assertEquals(2, rows.size)
+        assertEquals(listOf("1", "2"), rows[1])
+    }
+
+    @Test
+    fun officeKindRecognizesSupportedNamesCaseInsensitively() {
+        assertEquals(OfficeKind.PPTX, OfficeKind.fromName("Deck.PPTX"))
+        assertEquals(OfficeKind.PDF, OfficeKind.fromName("book.Pdf"))
+        assertEquals(OfficeKind.COMIC, OfficeKind.fromName("chapter.cbz"))
+        assertEquals(OfficeKind.OFFICE, OfficeKind.fromName("notes.epub"))
+        assertEquals(OfficeKind.OFFICE, OfficeKind.fromName("sheet.CSV"))
+        assertEquals(OfficeKind.UNSUPPORTED, OfficeKind.fromName("archive.tar"))
+        assertEquals(OfficeKind.UNSUPPORTED, OfficeKind.fromName(null))
+    }
+}
