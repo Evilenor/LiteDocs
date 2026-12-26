@@ -94,4 +94,25 @@ The first smoke attempt exposed only a workflow shell-script formatting problem 
 
 ## 5. Follow-up release: v2.0.1
 
-The 2.0.0 artwork review found the primary home label still said “Open PowerPoint (.pptx)”; v2.0.1 changes the primary action to **Open a file** with universal-reader descriptions for the home document tile and Library, and adds this verification record plus the emulator smoke workflow to the release. Functional code is otherwise unchanged from 2.0.0. The final 2.0.1 tag/release/smoke verification details are recorded in the release workflow and in the final session report.
+The 2.0.0 artwork review found the primary home label still said “Open PowerPoint (.pptx)”; v2.0.1 changes the primary action to **Open a file** with universal-reader descriptions for the home document tile and Library, and adds this verification record plus the emulator smoke workflow to the release. Functional code is otherwise unchanged from 2.0.0.
+
+| Item | Verified value |
+|---|---|
+| Tag / commit | `v2.0.1` → `2b3fd1720fa5957c8a9042157582d9e310994cb6` |
+| Main-branch CI | [run 51887900587](https://github.com/Evilenor/LiteDocs/actions/runs/51887900587) — **success** (build, 45 tests, lint, size gate) |
+| Tag workflow | [run 51888431347](https://github.com/Evilenor/LiteDocs/actions/runs/51888431347) — **success** (build + publish) |
+| Release | <https://github.com/Evilenor/LiteDocs/releases/tag/v2.0.1> — published, non-draft, non-prerelease |
+| Published APK | `LiteDocs.apk`, **302,700 bytes** (downloaded and inspected independently) |
+| SHA-256 | `1564cb3c2903751db938f01df43d932e0aecfa1035a13e9440fda00a9baca586`; computed, sidecar and GitHub asset digest all match |
+| Package / version | `com.litepptx.viewer`, `versionCode=17`, `versionName=2.0.1` |
+| SDK | minSdk 21, targetSdk/compileSdk 35 |
+| Signer | same SHA-256 `94cf90…9442` as v1.9.0 and v2.0.0 |
+| Native payload | 0 `lib/` entries; 79 ZIP entries total |
+| Emulator smoke (this commit) | [run 51888315006](https://github.com/Evilenor/LiteDocs/actions/runs/51888315006) — **success on API 30 and API 35** |
+| Updated home screenshot | inspected: “Open a file — Books, Office, HTML & more”, Library “Books, documents and comics”, document tile “Books, HTML, Office & text” |
+
+### Final status
+
+- Local `main`, `origin/main` and the release tag commit match; no tracked local changes exist (only the owner's untracked `CLAUDE.md` is preserved).
+- The latest published release is v2.0.1, built and signed by GitHub Actions, below the 500,000-byte hard budget, with 45 passing JVM tests and green launch smoke on API 30 and API 35.
+- No physical-device test, gesture automation, PDF-search runtime test or long soak benchmark has been performed; these remain the explicitly listed verification gaps in section 4.
