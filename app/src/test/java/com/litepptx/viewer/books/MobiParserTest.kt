@@ -80,10 +80,12 @@ class MobiParserTest {
             0x80, 0x09,                     // distance 1, length 4, overlapping copy
             '<'.code, '/'.code, 'p'.code, '>'.code
         )
+        // One stored 'a' followed by a length-4 overlapping copy yields five a's.
+        val repeatedHtml = "<p>aaaaa</p>"
         val repeated = MobiParser.parse(
-            buildBook(listOf(overlapping), compression = 2, textLength = "<p>aaaa</p>".length)
+            buildBook(listOf(overlapping), compression = 2, textLength = repeatedHtml.length)
         )
-        assertEquals("aaaa\n", repeated.document.textContent())
+        assertEquals("aaaaa\n", repeated.document.textContent())
     }
 
     @Test
@@ -388,7 +390,7 @@ class MobiParserTest {
             put32(record0, 128, if (exth.isNotEmpty()) 0x40L else 0L)
             put32(record0, 168, 0xFFFFFFFFL) // DRM offset: none
             put32(record0, 172, 0xFFFFFFFFL) // DRM count: none
-            put16(record0, 242, extraFlags)
+            put32(record0, 240, extraFlags.toLong())
             System.arraycopy(exthBlock, 0, record0, record0Fixed, exthBlock.size)
             System.arraycopy(titleBytes, 0, record0, record0Fixed + exthBlock.size, titleBytes.size)
         }

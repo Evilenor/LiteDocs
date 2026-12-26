@@ -363,6 +363,7 @@ class PdfViewerActivity : Activity() {
                 ui.post {
                     if (destroyed) return@post
                     progressBar.visibility = View.GONE
+                    if (renderer !== pdf) return@post
                     if (hits == null) {
                         Toast.makeText(this, R.string.pdf_search_failed, Toast.LENGTH_SHORT).show()
                     } else if (hits.isEmpty()) {

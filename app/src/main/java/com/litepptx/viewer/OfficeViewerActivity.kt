@@ -429,6 +429,9 @@ class OfficeViewerActivity : Activity() {
                             parsedDoc = OdtParser.parseFlat(ByteArrayInputStream(bytes))
                         }
                         "mobi", "prc", "azw" -> {
+                            if (f.length() > MobiParser.MAX_INPUT_BYTES) {
+                                throw IllegalArgumentException("MOBI input exceeds the 24 MiB limit")
+                            }
                             val bytes = f.readBytes()
                             f.delete()
                             parsedDoc = MobiParser.parse(bytes).document

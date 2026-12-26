@@ -198,7 +198,8 @@ object MobiParser {
                 }
             }
             if (headerLength >= 0xE4L && (version >= 5L || minVersion >= 5L)) {
-                extraFlags = u16(bytes, record0 + 0xF2)
+                // Extra Record Data Flags is a 4-byte field at record offset 0xF0.
+                extraFlags = u32(bytes, record0 + 0xF0).toInt()
             }
         }
         val author = exth.authors.joinToString(", ")
