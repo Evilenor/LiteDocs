@@ -38,7 +38,9 @@ object ReaderPanel {
         val initialBrightness = UiHelper.readerBrightness(ctx)
         val initialWindowBrightness = activity.window.attributes.screenBrightness
         var currentTheme = selectedTheme.coerceIn(0, themeLabels.lastIndex)
-        var themePct = textScalePercent
+        val initialScalePercent = textScalePercent
+        val scaleCallback = onTextScalePercent
+        var themePct = initialScalePercent
         var keepAwakeNow = initialKeepAwake
 
         val box = LinearLayout(ctx).apply {
@@ -78,7 +80,7 @@ object ReaderPanel {
         box.addView(segRow)
 
         // ---- text size (documents only) -------------------------------------------
-        if (textScalePercent != null && onTextScalePercent != null) {
+        if (initialScalePercent != null && scaleCallback != null) {
             box.addView(sectionLabel(ctx.getString(R.string.reader_text_size)))
             val value = TextView(ctx).apply {
                 gravity = Gravity.CENTER
@@ -91,7 +93,7 @@ object ReaderPanel {
                 if (next == themePct) return
                 themePct = next
                 value.text = "$next%"
-                onTextScalePercent(next)
+                scaleCallback(next)
             }
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -175,7 +177,11 @@ object ReaderPanel {
                     paintSegments(selectedTheme)
                     onTheme(selectedTheme)
                 }
-                if (textScalePercent != null && themePct != textScalePercent) onTextScalePercent(textScalePercent)
+                if (initialScalePercent != null && scaleCallback != null &&
+                    themePct != initialScalePercent
+                ) {
+                    scaleCallback(initialScalePercent)
+                }
                 if (keepAwakeNow != initialKeepAwake) {
                     keepAwakeNow = initialKeepAwake
                     keepSwitch.isChecked = initialKeepAwake
