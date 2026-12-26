@@ -45,9 +45,14 @@ class ComicLayoutTest {
 
     @Test
     fun lastOddPageRemainsReachableAndHasNoEmptyTrailingSpread() {
-        assertArrayEquals(intArrayOf(4), ComicLayout.groupFor(4, 5, true))
-        assertEquals(4, ComicLayout.nextPageStart(3, 5, true))
+        // With five pages and spreads on, page 5 is part of the (4,5) spread.
+        assertArrayEquals(intArrayOf(3, 4), ComicLayout.groupFor(4, 5, true))
+        assertEquals(-1, ComicLayout.nextPageStart(3, 5, true))
         assertEquals(-1, ComicLayout.nextPageStart(4, 5, true))
+        // With six pages the final page is a lone page, never an empty trailing spread.
+        assertArrayEquals(intArrayOf(5), ComicLayout.groupFor(5, 6, true))
+        assertEquals(5, ComicLayout.nextPageStart(3, 6, true))
+        assertEquals(-1, ComicLayout.nextPageStart(5, 6, true))
     }
 
     @Test

@@ -50,6 +50,7 @@ import com.litepptx.viewer.office.LegacyOffice
 import com.litepptx.viewer.office.OoxmlPackage
 import com.litepptx.viewer.office.Sheet
 import com.litepptx.viewer.office.TextFormats
+import com.litepptx.viewer.office.TextDecoding
 import com.litepptx.viewer.office.TocEntry
 import com.litepptx.viewer.office.Workbook
 import com.litepptx.viewer.office.XlsxParser
