@@ -101,6 +101,9 @@ class OfficeViewerActivity : Activity() {
     /** Reading theme: 0 day, 1 night, 2 sepia, 3 console (dark). `night` mirrors 1/3. */
     private var themeMode = 0
     private var textScale = 1f
+    private var fontIndex = ReadingSettings.FONT_SYSTEM
+    private var lineSpacingPercent = 100
+    private var marginIndex = ReadingSettings.MARGIN_BALANCED
     private var tocEntries: List<TocEntry> = emptyList()
     private var quotePositions: Set<Int> = emptySet()
     private var ttsOn = false
@@ -128,7 +131,15 @@ class OfficeViewerActivity : Activity() {
         sheetTabs = findViewById(R.id.sheetTabs)
         sheetTabBar = findViewById(R.id.sheetTabBar)
 
-        textScale = getSharedPreferences("lite", MODE_PRIVATE).getFloat("office_text_scale", 1f).coerceIn(0.8f, 1.6f)
+        val prefs = getSharedPreferences("lite", MODE_PRIVATE)
+        textScale = ReadingSettings.sanitizeTextPercent(
+            (prefs.getFloat("office_text_scale", 1f) * 100f).roundToInt()
+        ) / 100f
+        fontIndex = ReadingSettings.sanitizeFont(prefs.getInt("office_font_index", ReadingSettings.FONT_SYSTEM))
+        lineSpacingPercent = ReadingSettings.sanitizeLinePercent(prefs.getInt("office_line_spacing", 100))
+        marginIndex = ReadingSettings.sanitizeMargin(
+            prefs.getInt("office_margin", ReadingSettings.MARGIN_BALANCED)
+        )
 
         findViewById<View>(R.id.btnBack).setOnClickListener { onBackPressed() }
         findViewById<View>(R.id.btnMore).setOnClickListener { showMenu(it) }
@@ -225,6 +236,9 @@ class OfficeViewerActivity : Activity() {
             ),
             selectedTheme = themeMode,
             textScalePercent = (textScale * 100).roundToInt(),
+            fontIndex = fontIndex,
+            lineSpacingPercent = lineSpacingPercent,
+            marginIndex = marginIndex,
             initialKeepAwake = keepAwake,
             onTheme = { idx ->
                 themeMode = idx
@@ -233,6 +247,9 @@ class OfficeViewerActivity : Activity() {
                 applyNight()
             },
             onTextScalePercent = { pct -> setTextScalePercent(pct) },
+            onFont = { idx -> setFontIndex(idx) },
+            onLineSpacingPercent = { pct -> setLineSpacingPercent(pct) },
+            onMargin = { idx -> setMarginIndex(idx) },
             onKeepAwake = { on ->
                 keepAwake = on
                 UiHelper.setKeepAwake(this, on)
@@ -241,8 +258,30 @@ class OfficeViewerActivity : Activity() {
     }
 
     private fun setTextScalePercent(pct: Int) {
-        textScale = (pct / 100f).coerceIn(0.8f, 1.6f)
+        textScale = ReadingSettings.sanitizeTextPercent(pct) / 100f
         getSharedPreferences("lite", MODE_PRIVATE).edit().putFloat("office_text_scale", textScale).apply()
+        refreshTextLayout()
+    }
+
+    private fun setFontIndex(index: Int) {
+        fontIndex = ReadingSettings.sanitizeFont(index)
+        getSharedPreferences("lite", MODE_PRIVATE).edit().putInt("office_font_index", fontIndex).apply()
+        refreshTextLayout()
+    }
+
+    private fun setLineSpacingPercent(percent: Int) {
+        lineSpacingPercent = ReadingSettings.sanitizeLinePercent(percent)
+        getSharedPreferences("lite", MODE_PRIVATE).edit().putInt("office_line_spacing", lineSpacingPercent).apply()
+        refreshTextLayout()
+    }
+
+    private fun setMarginIndex(index: Int) {
+        marginIndex = ReadingSettings.sanitizeMargin(index)
+        getSharedPreferences("lite", MODE_PRIVATE).edit().putInt("office_margin", marginIndex).apply()
+        refreshTextLayout()
+    }
+
+    private fun refreshTextLayout() {
         (adapter as? DocAdapter)?.refresh()
         (adapter as? SheetAdapter)?.refresh()
     }
@@ -835,10 +874,7 @@ class OfficeViewerActivity : Activity() {
     }
 
     private fun changeTextScale(delta: Float) {
-        textScale = (textScale + delta).coerceIn(0.8f, 1.6f)
-        getSharedPreferences("lite", MODE_PRIVATE).edit().putFloat("office_text_scale", textScale).apply()
-        (adapter as? DocAdapter)?.refresh()
-        (adapter as? SheetAdapter)?.refresh()
+        setTextScalePercent(((textScale + delta) * 100f).roundToInt())
     }
 
     private fun shareOriginal() {
@@ -1004,6 +1040,7 @@ class OfficeViewerActivity : Activity() {
     private fun paraTextView(p: Para, reuse: TextView? = null): TextView {
         val tv = reuse ?: TextView(this)
         tv.minHeight = 0
+        tv.typeface = Typeface.create(ReadingSettings.fontFamily(fontIndex), Typeface.NORMAL)
         tv.textDirection = if (p.rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
         val sb = SpannableStringBuilder()
         val bulletWidth = if (p.bullet != null) (14 * resources.displayMetrics.density * textScale).toInt() else 0
@@ -1032,9 +1069,13 @@ class OfficeViewerActivity : Activity() {
             sb.setSpan(span, 0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             tv.text = sb
         }
-        tv.setLineSpacing(0f, p.lnSpcPct.coerceIn(0.5f, 3f))
+        tv.setLineSpacing(
+            0f,
+            p.lnSpcPct.coerceIn(0.5f, 3f) * ReadingSettings.lineSpacingFactor(lineSpacingPercent)
+        )
         val pad = (10 * resources.displayMetrics.density).toInt()
-        tv.setPadding(pad, ptToPx(p.spcBefPt) + 2, pad, ptToPx(p.spcAftPt) + 2)
+        val edgePad = pad + (ReadingSettings.extraMarginDp(marginIndex) * resources.displayMetrics.density).toInt()
+        tv.setPadding(edgePad, ptToPx(p.spcBefPt) + 2, edgePad, ptToPx(p.spcAftPt) + 2)
         tv.gravity = when (p.align) {
             "ctr" -> Gravity.CENTER
             "r" -> if (p.rtl) Gravity.START else Gravity.END
@@ -1329,7 +1370,7 @@ class OfficeViewerActivity : Activity() {
                 this.text = text
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, baseTextSizeSp)
                 gravity = Gravity.CENTER
-                setTypeface(null, Typeface.BOLD)
+                typeface = Typeface.create(ReadingSettings.fontFamily(fontIndex), Typeface.BOLD)
                 if (night) {
                     setTextColor(Color.WHITE)
                     setBackgroundColor(0xFF2A2A2A.toInt())
@@ -1359,7 +1400,10 @@ class OfficeViewerActivity : Activity() {
                 }
                 setPadding((6 * dp).toInt(), (4 * dp).toInt(), (6 * dp).toInt(), (4 * dp).toInt())
                 minHeight = (40 * dp).toInt()
-                setTypeface(null, if (cell?.bold == true) Typeface.BOLD else Typeface.NORMAL)
+                typeface = Typeface.create(
+                    ReadingSettings.fontFamily(fontIndex),
+                    if (cell?.bold == true) Typeface.BOLD else Typeface.NORMAL
+                )
                 val fill = cell?.fill?.let { if (night) UiHelper.nightFillColor(it) else it }
                 if (fill != null) {
                     setBackgroundColor(fill)

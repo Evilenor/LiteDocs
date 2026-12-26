@@ -19,7 +19,7 @@
         android:title="@string/tts_rate" />
     <item
         android:id="@+id/action_theme"
-        android:title="@string/action_theme" />
+        android:title="@string/menu_reading_options" />
     <item
         android:id="@+id/action_quotes"
         android:title="@string/quotes_title" />

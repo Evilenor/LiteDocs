@@ -260,7 +260,22 @@
     <string name="menu_reading_options">Reading options…</string>
     <string name="reader_theme">Theme</string>
     <string name="reader_text_size">Text size</string>
+    <string name="reader_text_smaller">Decrease text size</string>
+    <string name="reader_text_larger">Increase text size</string>
+    <string name="reader_font">Typeface</string>
+    <string name="reader_font_system">System</string>
+    <string name="reader_font_serif">Serif</string>
+    <string name="reader_font_mono">Mono</string>
+    <string name="reader_line_spacing">Line spacing</string>
+    <string name="reader_line_spacing_tighter">Decrease line spacing</string>
+    <string name="reader_line_spacing_wider">Increase line spacing</string>
+    <string name="reader_margins">Page margins</string>
+    <string name="reader_margin_compact">Compact</string>
+    <string name="reader_margin_balanced">Balanced</string>
+    <string name="reader_margin_wide">Wide</string>
     <string name="reader_brightness">Brightness</string>
+    <string name="reader_follow_system">Follow system brightness</string>
+    <string name="reader_brightness_system">System</string>
 
     <string name="comic_title">Comic reader</string>
     <string name="library_title">Library</string>
