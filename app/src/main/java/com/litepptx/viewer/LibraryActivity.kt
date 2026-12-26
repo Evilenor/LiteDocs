@@ -42,6 +42,8 @@ class LibraryActivity : Activity() {
 
     private lateinit var list: ListView
     private lateinit var tvEmpty: TextView
+    private lateinit var emptyState: View
+    private lateinit var btnEmptyAdd: View
     private lateinit var progressBar: ProgressBar
     private lateinit var etSearch: EditText
 
@@ -62,10 +64,13 @@ class LibraryActivity : Activity() {
 
         list = findViewById(R.id.listLibrary)
         tvEmpty = findViewById(R.id.tvEmpty)
+        emptyState = findViewById(R.id.emptyState)
+        btnEmptyAdd = findViewById(R.id.btnEmptyAdd)
         progressBar = findViewById(R.id.progressBar)
         etSearch = findViewById(R.id.etSearch)
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<View>(R.id.btnMore).setOnClickListener { showMenu(it) }
+        btnEmptyAdd.setOnClickListener { pickFolder() }
 
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -118,7 +123,8 @@ class LibraryActivity : Activity() {
             3 -> all.sortedWith(compareBy({ it.ext }, { it.title.lowercase(Locale.ROOT) }))
             else -> all.sortedBy { it.title.lowercase(Locale.ROOT) }
         }
-        tvEmpty.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
+        emptyState.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
+        btnEmptyAdd.visibility = if (entries.isEmpty()) View.VISIBLE else View.GONE
         tvEmpty.text = if (entries.isEmpty()) getString(R.string.library_empty)
         else getString(R.string.library_none_found)
         (list.adapter as? BookAdapter)?.notifyDataSetChanged()
@@ -209,6 +215,7 @@ class LibraryActivity : Activity() {
             return
         }
         progressBar.visibility = View.VISIBLE
+        emptyState.visibility = View.GONE
         io.execute {
             var added = 0
             for (tree in trees) {

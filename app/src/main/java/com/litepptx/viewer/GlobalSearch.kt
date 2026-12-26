@@ -11,6 +11,7 @@ import com.litepptx.viewer.office.DocDocument
 import com.litepptx.viewer.office.DocxParser
 import com.litepptx.viewer.office.LegacyOffice
 import com.litepptx.viewer.office.OoxmlPackage
+import com.litepptx.viewer.office.TextDecoding
 import com.litepptx.viewer.office.TextFormats
 import com.litepptx.viewer.office.Workbook
 import com.litepptx.viewer.office.XlsxParser
@@ -166,7 +167,7 @@ object GlobalSearch {
 
     private fun sheetUnits(f: File, ext: String): List<SearchCache.Unit> {
         val wb: Workbook = when (ext) {
-            "xlsx" -> {
+            "xlsx", "xlsm", "xltx" -> {
                 val pkg = OoxmlPackage(ZipFile(f), f)
                 try {
                     XlsxParser.parse(pkg)
@@ -195,7 +196,7 @@ object GlobalSearch {
     /** Same format dispatch as the office viewer, minus the UI. */
     private fun parseDoc(f: File, ext: String): DocDocument {
         return when (ext) {
-            "docx" -> {
+            "docx", "docm", "dotx" -> {
                 val pkg = OoxmlPackage(ZipFile(f), f)
                 try {
                     DocxParser.parse(pkg)
@@ -223,6 +224,7 @@ object GlobalSearch {
             }
             "rtf" -> TextFormats.parseRtf(readText(f))
             "md", "markdown" -> TextFormats.parseMd(readText(f))
+            "html", "htm", "xhtml" -> TextFormats.parseHtml(readText(f))
             "epub" -> {
                 val pkg = OoxmlPackage(ZipFile(f), f)
                 try {
@@ -232,7 +234,7 @@ object GlobalSearch {
                     throw t
                 }
             }
-            "odt" -> {
+            "odt", "ott" -> {
                 val pkg = OoxmlPackage(ZipFile(f), f)
                 try {
                     com.litepptx.viewer.books.OdtParser.parse(pkg)
@@ -241,10 +243,22 @@ object GlobalSearch {
                     throw t
                 }
             }
+            "fodt" -> f.inputStream().use { com.litepptx.viewer.books.OdtParser.parseFlat(it) }
             "fb2" -> {
                 val imgDir = java.io.File(f.parentFile, "fb2g-" + f.name.hashCode()).apply { mkdirs() }
                 f.inputStream().use { input ->
                     com.litepptx.viewer.books.Fb2Parser.parse(input, imgDir, null)
+                }
+            }
+            "zip" -> {
+                val imgDir = java.io.File(f.parentFile, "fb2g-" + f.name.hashCode()).apply { mkdirs() }
+                ZipFile(f).use { z ->
+                    val e = z.entries().toList().firstOrNull {
+                        it.name.lowercase().endsWith(".fb2")
+                    } ?: throw IllegalStateException("no fb2 in zip")
+                    z.getInputStream(e).use { input ->
+                        com.litepptx.viewer.books.Fb2Parser.parse(input, imgDir, null)
+                    }
                 }
             }
             else -> TextFormats.parseTxt(readText(f))
@@ -282,9 +296,7 @@ object GlobalSearch {
     }
 
     private fun readText(f: File): String {
-        val bytes = f.readBytes()
-        val text = String(bytes, Charsets.UTF_8)
-        return if (text.startsWith("\uFEFF")) text.substring(1) else text
+        return TextDecoding.decode(f.readBytes())
     }
 
     /** A window around the match: 18 chars before, the match, 38 after. */
