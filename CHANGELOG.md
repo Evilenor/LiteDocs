@@ -3,6 +3,33 @@
 All notable changes to LiteDocs. Versions follow [semantic versioning](https://semver.org/).
 Release notes for each version live in [`release-notes/`](release-notes/).
 
+## [2.0.0] - 2026-12-26
+
+The reading-experience release: a calmer, smarter home and library, deep reading controls, a paged manga reader, safe HTML, DRM-free MOBI 6, Android 15 PDF search — and still a dependency-free APK around 300 KB with a hard CI budget of 500,000 bytes.
+
+### Added
+- **Paged manga/comic reader**: LTR and RTL page turns, cover-aware two-page spreads, whole-page/fit-width/fit-height modes, pinch and double-tap zoom, panning, edge-tap navigation and centre-tap to hide the chrome. Continuous **Webtoon** mode remains available.
+- **Comic layout panel**: paged vs Webtoon, reading direction, single vs double page and fit mode, previewed live and rolled back safely on Cancel/Back/outside tap. Page range and reading position stay in sync across modes.
+- **Reading options everywhere**: a shared, scroll-safe panel with Day/Sepia/Night/Console themes where applicable, brightness slider, **Follow system brightness**, and keep-screen-on. Cancel restores the snapshot taken on open.
+- **Typography controls** for documents: text size now 80–200% (was 80–160%), System/Serif/Monospace typeface, line spacing 85–150% and Compact/Balanced/Wide margins. Choices persist locally.
+- **Safe HTML reader**: `.html`, `.htm` and `.xhtml` open as structured text with headings, paragraphs, lists, quotes, preformatted text, emphasis, text tables and entities. Scripts, styles, hidden head content and remote resources are never executed or loaded. BOM and meta-charset decoding are supported (UTF-8, UTF-16, Windows-1252 and other installed charsets).
+- **More lightweight formats**: `.fodt` flat ODF text, `.ott` ODF text templates, and macro-enabled/template OOXML (`.docm`, `.dotx`, `.xlsm`, `.xltx`, `.pptm`, `.ppsx`, `.potx`) with macros never executed. `.fb2.zip` is now routed from file managers, global search and recents too.
+- **DRM-free MOBI 6**: `.mobi`, `.prc` and `.azw` PalmDOC/MOBI 6 books with uncompressed or PalmDOC-compressed text, UTF-8 or CP1252 decoding, EXTH title/author and optional cover. HTML content reuses the reader's search, themes, quotes, TTS and TOC. Encrypted, HUFF/CDIC and KF8/AZW3 books are rejected with clear messages; AZW3 is not advertised as supported.
+- **Search in PDF on Android 15+**, using the platform's PDF text layer: list matching pages and jump to a hit. Older Android versions get an explicit explanation.
+- **Redesigned home, library and quotes**: Continue reading card, real file-type icons and progress in recents, designed book and quote cards, search icon, round covers, progress bars, and an actionable library empty state with Add folder.
+- **Engineering guardrails**: 45 pure-JVM tests (reader settings, comic grouping/spreads/tap/fit, spread boundary cases, HTML parsing, encoding, MOBI parsing, CSV/OOXML-name detection), CI now runs `testReleaseUnitTest`, and a hard **500,000-byte APK gate** with a composition report (DEX/RES/ARSC/native). Test-only JUnit is not packaged; runtime dependencies remain zero.
+
+### Fixed
+- The unreleased pro-UI redesign branch's nullable-callback compile failure was fixed and adopted.
+- HTML and new Office formats now participate in Global Search and library scanning.
+- MOBI input is size-checked before loading; PDF search results are discarded if the document changes mid-search.
+
+### Known limitations
+- CBR/RAR, DJVU, CHM, OCR, DRM removal and KF8/AZW3 are not in this base release; they need heavier decoders or licensing changes. ReadEra-style universal breadth at 500 KB is bounded honestly.
+- MOBI support is text-first: body images, NCX indexes, fixed-layout comics and KF8 are not rendered. PDF search needs Android 15+ (not available on Android 11).
+- HTML is a safe reading subset, not a browser engine; CSS layout, scripts, frames and remote assets are not rendered.
+- CBZ is the only comic archive; anime/manga “webtoon” means vertical CBZ pages, not online sources. CBZ page images are sampled to screen width for low-RAM phones, so extreme zoom can look soft.
+
 ## [1.9.0] - 2026-12-15
 
 The book-reader release: LiteDocs now opens books and comics, keeps a small local library with reading progress, saves quotes with notes, and reads aloud in the background — still with zero dependencies, no accounts and no tracking.
