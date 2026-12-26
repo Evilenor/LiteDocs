@@ -166,6 +166,8 @@
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.template" />
                 <data android:mimeType="text/html" />
                 <data android:mimeType="application/xhtml+xml" />
+                <data android:mimeType="application/x-mobipocket-ebook" />
+                <data android:mimeType="application/vnd.amazon.ebook" />
             </intent-filter>
 
             <!-- Apps that hand over the file without a proper MIME type -->
@@ -223,6 +225,12 @@
                 <data android:pathPattern=".*\\.XLTX" />
                 <data android:pathPattern=".*\\.fb2.zip" />
                 <data android:pathPattern=".*\\.FB2.ZIP" />
+                <data android:pathPattern=".*\\.mobi" />
+                <data android:pathPattern=".*\\.MOBI" />
+                <data android:pathPattern=".*\\.prc" />
+                <data android:pathPattern=".*\\.PRC" />
+                <data android:pathPattern=".*\\.azw" />
+                <data android:pathPattern=".*\\.AZW" />
             </intent-filter>
 
             <!-- "Share" menu -->
@@ -249,6 +257,8 @@
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.template" />
                 <data android:mimeType="text/html" />
                 <data android:mimeType="application/xhtml+xml" />
+                <data android:mimeType="application/x-mobipocket-ebook" />
+                <data android:mimeType="application/vnd.amazon.ebook" />
             </intent-filter>
         </activity>
 

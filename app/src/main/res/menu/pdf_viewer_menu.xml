@@ -3,6 +3,9 @@
         android:id="@+id/action_goto"
         android:title="@string/menu_goto_page" />
     <item
+        android:id="@+id/action_pdf_search"
+        android:title="@string/menu_search_pdf" />
+    <item
         android:id="@+id/action_bookmark"
         android:checkable="true"
         android:title="@string/menu_bookmark" />

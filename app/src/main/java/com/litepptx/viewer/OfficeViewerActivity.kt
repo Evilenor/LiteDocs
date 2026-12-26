@@ -42,6 +42,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.litepptx.viewer.books.EpubParser
 import com.litepptx.viewer.books.Fb2Parser
+import com.litepptx.viewer.books.MobiParser
 import com.litepptx.viewer.books.OdtParser
 import com.litepptx.viewer.office.DocBlock
 import com.litepptx.viewer.office.DocDocument
@@ -348,6 +349,7 @@ class OfficeViewerActivity : Activity() {
                 var parsedDoc: DocDocument? = null
                 var parsedWb: Workbook? = null
                 var legacy = false
+                var loadError: String? = null
                 try {
                     val f = File(cacheDir, "doc-$myGen.$ext")
                     contentResolver.openInputStream(uri)?.use { src ->
@@ -426,6 +428,11 @@ class OfficeViewerActivity : Activity() {
                             f.delete()
                             parsedDoc = OdtParser.parseFlat(ByteArrayInputStream(bytes))
                         }
+                        "mobi", "prc", "azw" -> {
+                            val bytes = f.readBytes()
+                            f.delete()
+                            parsedDoc = MobiParser.parse(bytes).document
+                        }
                         "fb2" -> {
                             val imgDir = File(cacheDir, "fb2-$myGen").apply { mkdirs() }
                             File(cacheDir, "fb2-$myGen").mkdirs()
@@ -461,10 +468,14 @@ class OfficeViewerActivity : Activity() {
                     android.util.Log.w("LiteDocs", "office load failed", t)
                     parsedDoc = null
                     parsedWb = null
+                    if (ext == "mobi" || ext == "prc" || ext == "azw") {
+                        loadError = t.message?.takeIf { it.isNotBlank() }
+                    }
                 }
                 val d = parsedDoc
                 val w = parsedWb
                 val isLegacy = legacy
+                val errorText = loadError
                 ui.post {
                     if (destroyed || myGen != gen) {
                         d?.close()
@@ -476,7 +487,11 @@ class OfficeViewerActivity : Activity() {
                         d != null -> showDoc(d, isLegacy, resumePos)
                         w != null -> showSheet(w, resumePos)
                         else -> {
-                            Toast.makeText(this, R.string.office_error_open, Toast.LENGTH_LONG).show()
+                            Toast.makeText(
+                                this,
+                                errorText ?: getString(R.string.office_error_open),
+                                Toast.LENGTH_LONG
+                            ).show()
                             finish()
                         }
                     }
@@ -926,6 +941,7 @@ class OfficeViewerActivity : Activity() {
             "fodt" -> "application/vnd.oasis.opendocument.text-flat-xml"
             "html", "htm" -> "text/html"
             "xhtml" -> "application/xhtml+xml"
+            "mobi", "prc", "azw" -> "application/x-mobipocket-ebook"
             "zip" -> "application/zip"
             "cbz" -> "application/x-cbz"
             else -> "text/plain"

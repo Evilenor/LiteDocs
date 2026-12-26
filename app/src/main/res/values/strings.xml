@@ -276,6 +276,20 @@
     <string name="reader_brightness">Brightness</string>
     <string name="reader_follow_system">Follow system brightness</string>
     <string name="reader_brightness_system">System</string>
+    <string name="menu_search_pdf">Search in PDF</string>
+    <string name="pdf_search_action">Search</string>
+    <string name="pdf_search_hint">Find text in PDF…</string>
+    <string name="pdf_search_none">No matches in this PDF</string>
+    <string name="pdf_search_android15">PDF text search needs Android 15 or newer. On older Android versions, PDF pages are rendered as images and cannot be searched.</string>
+    <string name="pdf_search_failed">Could not search this PDF</string>
+    <plurals name="pdf_search_hit">
+        <item quantity="one">Page %1$d · %2$d match</item>
+        <item quantity="other">Page %1$d · %2$d matches</item>
+    </plurals>
+    <plurals name="pdf_search_results">
+        <item quantity="one">Matches on %1$d page</item>
+        <item quantity="other">Matches on %1$d pages</item>
+    </plurals>
 
     <string name="comic_title">Comic reader</string>
     <string name="comic_layout_title">Comic layout</string>

@@ -25,6 +25,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.litepptx.viewer.books.EpubParser
 import com.litepptx.viewer.books.Fb2Parser
+import com.litepptx.viewer.books.MobiParser
 import com.litepptx.viewer.office.BookMeta
 import com.litepptx.viewer.office.OoxmlPackage
 import java.io.File
@@ -335,6 +336,26 @@ class LibraryActivity : Activity() {
                 ext == "cbz" -> {
                     coverPath = excerptCover(f.uri, coverFile)
                 }
+                ext == "mobi" || ext == "prc" || ext == "azw" -> {
+                    val tmp = File(cacheDir, "scan-${System.nanoTime()}.mobi")
+                    contentResolver.openInputStream(f.uri)?.use { src ->
+                        tmp.outputStream().use { dst -> src.copyTo(dst, 32 * 1024) }
+                    } ?: return null
+                    try {
+                        if (tmp.length() <= MobiParser.MAX_INPUT_BYTES) {
+                            val book = MobiParser.parse(tmp.readBytes())
+                            title = book.title.ifEmpty { title }
+                            author = book.author
+                            val cover = book.coverBytes
+                            if (cover != null && cover.isNotEmpty()) {
+                                coverFile.outputStream().use { it.write(cover) }
+                                coverPath = coverFile.absolutePath
+                            }
+                        }
+                    } finally {
+                        tmp.delete()
+                    }
+                }
             }
         } catch (_: Throwable) {
         }
@@ -530,6 +551,7 @@ class LibraryActivity : Activity() {
             "epub", "fb2", "odt", "ott", "fodt", "cbz",
             "docx", "docm", "dotx", "xlsx", "xlsm", "xltx", "pptx", "pptm", "ppsx", "potx",
             "pdf", "txt", "md", "markdown", "rtf", "html", "htm", "xhtml",
+            "mobi", "prc", "azw",
             "doc", "xls", "ppt", "csv"
         )
         private val IMG_EXTS = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp")

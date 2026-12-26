@@ -2,6 +2,8 @@
 package com.litepptx.viewer
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.annotation.TargetApi
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -13,12 +15,14 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
+import android.text.InputType
 import android.util.LruCache
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AbsListView
 import android.widget.BaseAdapter
+import android.widget.EditText
 import android.widget.PopupMenu
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -290,6 +294,10 @@ class PdfViewerActivity : Activity() {
                     UiHelper.showGoToDialog(this, R.string.goto_page_title, pageCount, curPage) { jumpTo(it) }
                     true
                 }
+                R.id.action_pdf_search -> {
+                    showPdfSearch()
+                    true
+                }
                 R.id.action_bookmark -> { toggleBookmark(); true }
                 R.id.action_share -> { sharePdf(); true }
                 R.id.action_save -> { savePdf(); true }
@@ -312,6 +320,96 @@ class PdfViewerActivity : Activity() {
             }
         }
         popup.show()
+    }
+
+    /** In-document text search: Android 15's PdfRenderer has a platform text layer. */
+    private fun showPdfSearch() {
+        if (Build.VERSION.SDK_INT < 35) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.menu_search_pdf)
+                .setMessage(R.string.pdf_search_android15)
+                .setPositiveButton(R.string.ok, null)
+                .show()
+            return
+        }
+        if (pageCount <= 0) return
+        val input = EditText(this).apply {
+            hint = getString(R.string.pdf_search_hint)
+            inputType = InputType.TYPE_CLASS_TEXT
+            setSingleLine(true)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.menu_search_pdf)
+            .setView(input)
+            .setPositiveButton(R.string.pdf_search_action) { _, _ ->
+                val query = input.text.toString().trim()
+                if (query.isNotEmpty()) runPdfSearch(query)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun runPdfSearch(query: String) {
+        val pdf = renderer ?: return
+        progressBar.visibility = View.VISIBLE
+        try {
+            io.execute {
+                val hits = try {
+                    searchPdfPages(pdf, query)
+                } catch (t: Throwable) {
+                    android.util.Log.w("LiteDocs", "pdf search failed", t)
+                    null
+                }
+                ui.post {
+                    if (destroyed) return@post
+                    progressBar.visibility = View.GONE
+                    if (hits == null) {
+                        Toast.makeText(this, R.string.pdf_search_failed, Toast.LENGTH_SHORT).show()
+                    } else if (hits.isEmpty()) {
+                        Toast.makeText(this, R.string.pdf_search_none, Toast.LENGTH_SHORT).show()
+                    } else if (hits.size == 1) {
+                        jumpTo(hits[0].first)
+                        showCounter(
+                            resources.getQuantityString(
+                                R.plurals.pdf_search_hit, hits[0].second, hits[0].first + 1, hits[0].second
+                            )
+                        )
+                    } else {
+                        val labels = hits.map { (page, count) ->
+                            resources.getQuantityString(R.plurals.pdf_search_hit, count, page + 1, count)
+                        }.toTypedArray()
+                        AlertDialog.Builder(this)
+                            .setTitle(
+                                resources.getQuantityString(R.plurals.pdf_search_results, hits.size, hits.size)
+                            )
+                            .setItems(labels) { _, which -> jumpTo(hits[which].first) }
+                            .setNegativeButton(R.string.cancel, null)
+                            .show()
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            progressBar.visibility = View.GONE
+        }
+    }
+
+    /** API 35+ only; called behind an SDK check and kept small to isolate the new platform API. */
+    @TargetApi(35)
+    private fun searchPdfPages(pdf: PdfRenderer, query: String): List<Pair<Int, Int>> {
+        val hits = ArrayList<Pair<Int, Int>>()
+        for (i in 0 until pageCount) {
+            if (destroyed) break
+            var count = 0
+            synchronized(renderLock) {
+                if (renderer === pdf) {
+                    pdf.openPage(i).use { page ->
+                        count = page.searchText(query).size
+                    }
+                }
+            }
+            if (count > 0) hits.add(i to count)
+        }
+        return hits
     }
 
     /** Adds a bookmark at the current page, or removes it if it is already there. */

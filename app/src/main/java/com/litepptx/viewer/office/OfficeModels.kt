@@ -22,7 +22,8 @@ enum class OfficeKind {
                     n.endsWith(".markdown") || n.endsWith(".epub") || n.endsWith(".fb2") ||
                     n.endsWith(".fb2.zip") || n.endsWith(".odt") || n.endsWith(".ott") ||
                     n.endsWith(".fodt") || n.endsWith(".html") || n.endsWith(".htm") ||
-                    n.endsWith(".xhtml") -> OFFICE
+                    n.endsWith(".xhtml") || n.endsWith(".mobi") || n.endsWith(".prc") ||
+                    n.endsWith(".azw") -> OFFICE
                 n.endsWith(".cbz") -> COMIC
                 else -> UNSUPPORTED
             }

@@ -244,6 +244,12 @@ object GlobalSearch {
                 }
             }
             "fodt" -> f.inputStream().use { com.litepptx.viewer.books.OdtParser.parseFlat(it) }
+            "mobi", "prc", "azw" -> {
+                if (f.length() > com.litepptx.viewer.books.MobiParser.MAX_INPUT_BYTES) {
+                    throw IllegalStateException("MOBI file is too large")
+                }
+                com.litepptx.viewer.books.MobiParser.parse(f.readBytes()).document
+            }
             "fb2" -> {
                 val imgDir = java.io.File(f.parentFile, "fb2g-" + f.name.hashCode()).apply { mkdirs() }
                 f.inputStream().use { input ->
